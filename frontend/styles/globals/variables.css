@@ -1,0 +1,79 @@
+@layer variables {
+  :root {
+    /* PAGE */
+
+    --success: #236845;
+    --page-max-width: 1200px;
+    --body-weight: 500;
+    --page-min-width: 285px;
+    --page-min-height: 50vh;
+
+    /* Color variables */
+    --black: #272728;
+    --white: mintcream;
+    --silver: #bebfc5;
+    --silver-tint: rgba(45, 45, 45, 0.7);
+
+    --primary: #d7d29a;
+    --primary-tint: #4d3c3d;
+    --primary-light: #f0efdb;
+
+    --secondary: #6c6253;
+    --secondary-light: #9c8e67;
+
+    --tertiary: #343437;
+    --tertiary-tint: #faf0e6;
+    --tertiary-light: #b52b65;
+
+    --fs-smaller: calc(0.8 * var(--fs-body));
+    --fs-body: 1.2rem;
+    --fs-larger: calc(1.1 * var(--fs-body));
+    --fs-title: calc(1.5 * var(--fs-body));
+
+    /* Background variables */
+    --bg-color: var(--tertiary-variant);
+    --bg-color-dark: var(--tertiary-tint);
+    --primary-bg: var(--primary-light);
+    --default-border-bg: rgba(114, 119, 120, 0.3);
+
+    /* Text shadow variables */
+    --default-text-shadow: 0px 2px 4px var(--black);
+    --default-yellow-text-shadow: 0px 2px 4px #ffa726;
+
+    /* Default button size variable */
+    --default-button-size: 2em;
+
+    /* Border radius variable */
+    --default-border-radius: 8px;
+
+    /* Padding variables */
+    --default-padding: 2em;
+    --page-padding: 0.5em 2em;
+    --default-padding-inset: 8px;
+    --default-margin: 18px;
+    --default-gap: 0.775rem;
+    --default-button-size: 42px;
+    --default-border-radius: 6px;
+    --default-border-size: 2px;
+    --default-box-shadow-size: 0 0 12px 0px;
+
+    /* Hero and logo variables */
+    --hero-height: 40vh;
+    --logo-min-width: 120px;
+    --logo-min-height: 50px;
+    --logo-max-width: 160px;
+
+    --full: 100%;
+    --half: 50%;
+    --one-third: 33%;
+    --side-menu-width: 220px;
+    --three-quarter: 75%;
+    /* Header height variable */
+    --header-height: 55px;
+
+    /* Font size variables */
+    --font-clamp: clamp(0.8rem, 2vw, 2rem);
+    --title-clamp: clamp(2.5rem, 5vw, 3.5rem);
+    --default-line-height: 1.25;
+  }
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login/registro a econo-compras</title>
+    <link href="/styles/index.css" rel="stylesheet" />
+    <link rel="icon" href="../public/favicon.ico" />
+    <script type="module" defer src="./main.js"></script>
+  </head>
+
+  <body>
+    <post-listener
+      endpoints='["/api/register", "/api/user/login"]'
+    ></post-listener>
+    <main>
+      <picture class="resize__image flex flex-center w-full">
+        <img src="/assets/images/high_def.webp" alt="econo compras" />
+      </picture>
+      <br />
+      <br />
+      <h1 class="title-font txt-primary-light title center-txt">
+        Registro de Econo-compras
+      </h1>
+      <br />
+      <br />
+      <section class="container--form__index">
+        <div>
+          <button data-toggle class="cta active">Entrar</button>
+          <button data-toggle class="cta">Registrar</button>
+        </div>
+        <form class="form__index">
+          <label for="username"
+            >Usuario:
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autofocus
+              autocomplete="on"
+              placeholder="Ingresa tu usuario"
+              required
+            />
+          </label>
+          <validation-component
+            id="check"
+            type="small"
+            checkid="password"
+            pattern="[a-z]{2},[A-Z]{2},[0-9]{2}"
+          >
+          </validation-component>
+          <label for="password"
+            >Contraseña:
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Ingresa tu password"
+              required
+              autocomplete="current-password"
+              minlength="6"
+              inputmode="text"
+            />
+            <button data-show="password" type="button">🕶</button>
+          </label>
+          <button
+            class="cta"
+            success=" Información Validada ✅"
+            ids='["password", "username"]'
+            endpoint="/api/user/login"
+            href="/registrar-productos/index.html"
+            error="No se pudo iniciar session ❌"
+            delay="1200"
+          >
+            Entrar
+          </button>
+        </form>
+
+        <form class="form__index hidden">
+          <label for="username1"
+            >Nombre de usuario
+            <input
+              id="username1"
+              name="username"
+              type="text"
+              autofocus
+              autocomplete="on"
+              placeholder="Ingresa tu nombre de usuario"
+              required
+            />
+          </label>
+          <validation-component
+            id="check"
+            type="small"
+            checkid="password1"
+            pattern="lowercase='2', uppercase='2', number='2', special='1'"
+          >
+          </validation-component>
+          <label for="password1"
+            >Contraseña
+            <input
+              id="password1"
+              name="password"
+              type="password"
+              placeholder="Ingresa tu contraseña"
+              required
+              autocomplete="new-password"
+              minlength="6"
+              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{6,}"
+            />
+            <button data-show="password1" type="button">🕶</button>
+          </label>
+
+          <password-repeat-check compare="password1">
+            <small slot="error" class="error"
+              >Las contraseñas no coinciden</small
+            >
+            <label slot="children">
+              Confirma tu contraseña:
+              <input
+                required
+                type="password"
+                placeholder="Repite tu contraseña"
+                autocomplete="new-password"
+                minlength="6"
+                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{6,}"
+              />
+            </label>
+          </password-repeat-check>
+
+          <button
+            class="cta"
+            success="Registrado ✅, bienvenido"
+            ids='["password1", "username1"]'
+            closest="form"
+            error="No se pudo registrar ❌"
+            endpoint="/api/register"
+            href="/"
+          >
+            Registrarme
+          </button>
+        </form>
+      </section>
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+    </main>
+
+    <!--INJECT:footer-->
+  </body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "name": "node_auth_jwt",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "type": "module",
+  "imports": {
+  "#config": {
+    "development": "./config.ts",
+    "default": "./dist/config.js"
+  },
+  "#lib": {
+    "development": "./lib/index.ts",
+    "default": "./dist/lib/index.js"
+  },
+  "#middleware": {
+    "development": "./middleware/index.ts",
+    "default": "./dist/middleware/index.js"
+  },
+  "#src": {
+    "development": "./src/index.ts",
+    "default": "./dist/src/index.js"
+  },
+  "#utils": {
+    "development": "./utils.ts",
+    "default": "./dist/utils.js"
+  },
+  "#singleton": {
+    "development": "./src/singleton/index.ts",
+    "default": "./dist/src/singleton/index.js"
+  },
+  "#error": {
+    "development": "./src/error/index.ts",
+    "default": "./dist/src/error/index.js"
+  },
+  "#db": {
+    "development": "./db/index.ts",
+    "default": "./dist/db/index.js"
+  },
+  "#db/schema": {
+    "development": "./db/schema/index.ts",
+    "default": "./dist/db/schema/index.js"
+  }
+
+  },
+  "scripts": {
+    "dev": "./scripts/dev.sh",
+    "serve": "./scripts/serve.sh",
+    "build": "tsc --project ./tsconfig.build.json",
+    "compile": "npx tsc",
+    "db:generate": "npx drizzle-kit generate --config=db/writer.drizzle.ts",
+    "db:push": "npx drizzle-kit push --config=db/writer.drizzle.ts",
+    "test": "node --env-file=.env --experimental-strip-types ",
+    "test:all": "node --env-file=.env --experimental-strip-types --test --test-concurrency=1 \"src/**/*.test.ts\"",
+    "db:up": "bash scripts/DBrenewal.sh"
+  },
+  "keywords": [],
+  "author": "includeovalle",
+  "license": "ISC",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "description": "",
+  "dependencies": {
+    "drizzle-orm": "^0.41.0",
+    "jsonwebtoken": "9.0.2",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.11",
+    "@types/pg": "^8.11.11",
+    "drizzle-kit": "^0.30.6",
+    "typescript": "^5.8.3"
+  }
+}

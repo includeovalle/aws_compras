@@ -1,0 +1,40 @@
+@layer reset {
+  body,
+  html,
+  body * {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    position: relative;
+    color: light-dark(var(--black), var(--secondary));
+    font-size: var(--fs-body);
+    line-height: 1;
+    vertical-align: baseline;
+    -webkit-user-drag: none;
+  }
+
+  main {
+    height: auto;
+    margin-bottom: 6rem;
+    max-width: var(--page-max-width);
+    margin: 0 auto;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  fieldset {
+    border: 1px var(--primary-tint) solid;
+    border-radius: var(--default-border-radius);
+  }
+
+  body {
+    background-color: light-dark(var(--primary-bg), var(--bg-color-dark));
+    width: 100%;
+    min-height: 100vh;
+    height: 100%;
+    min-width: 300px;
+  }
+}

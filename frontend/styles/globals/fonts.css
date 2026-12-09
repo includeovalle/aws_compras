@@ -1,0 +1,13 @@
+@font-face {
+  font-family: "Roboto-Medium";
+  src: url("../fonts/Roboto-Medium.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "AbrilFatface-Regular";
+  src: url("../fonts/AbrilFatface-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}

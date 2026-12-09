@@ -1,0 +1,39 @@
+.teams__dialog {
+  margin: auto auto;
+  background-color: var(--white);
+  position: relative;
+  border-color: var(--default-border-bg);
+  border-radius: var(--default-border-radius);
+  font-family: "Roboto-Medium";
+}
+
+.teams__dialog label {
+  font-weight: 700;
+}
+
+.teams__dialog input {
+  border-radius: var(--default-border-radius);
+  padding: var(--default-padding-inset);
+}
+
+.teams__dialog input[type="checkbox"] {
+  width: 25px;
+  height: 25px;
+}
+
+.teams__dialog .close {
+  border: unset;
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  background-color: transparent;
+  color: inherit;
+}
+
+.teams__dialog form {
+  padding-top: calc(35px + 8px);
+}
+
+.teams__dialog::backdrop {
+  background-color: var(--secondary);
+}

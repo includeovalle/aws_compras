@@ -1,0 +1,59 @@
+<!-- START:user_tag -->
+<span>
+  <async-tag endpoint="/api/user/public" searchAttribute="nombre">
+    <strong slot="tag">cargando...</strong>
+    <strong slot="default">user name</strong>
+  </async-tag>
+</span>
+<!-- END:user_tag -->
+
+<!-- START:footer -->
+<footer class="footer">
+  <a href="https://www.carlosraul.am"> Una creación de Carlos 🚀</a>
+</footer>
+<!-- END:footer -->
+
+<!-- START:header -->
+<header>
+  <ul>
+    <li>
+      <figure class="body-font cta__image">
+        <a href="/equipos"
+          ><img src="/assets/icons/equipos.svg" alt="" />
+          <figcaption>Equipos</figcaption>
+        </a>
+      </figure>
+    </li>
+    <li>
+      <figure class="body-font cta__image">
+        <a href="/"
+          ><img src="/assets/icons/registrar.svg" alt="" />
+          <figcaption>Registrar</figcaption>
+        </a>
+      </figure>
+    </li>
+    <li>
+      <figure class="body-font cta__image">
+        <a href="/analizar"
+          ><img src="/assets/icons/analizar.svg" alt="" />
+          <figcaption>Analizar</figcaption>
+        </a>
+      </figure>
+    </li>
+
+    <li>
+      <button
+        success="Esperamos vuelvas pronto"
+        endpoint="/api/user/logout"
+        class="body-font cta__image"
+        href="/"
+      >
+        <figure>
+          <img src="/assets/icons/salir.svg" alt="" />
+          <figcaption>Salir!!</figcaption>
+        </figure>
+      </button>
+    </li>
+  </ul>
+</header>
+<!-- END:header -->

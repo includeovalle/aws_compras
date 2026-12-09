@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <title>Bienvenidos a econocompras</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../favicon.ico" />
+    <link href="../styles/index.css" rel="stylesheet" />
+    <script type="module" src="./index.js" defer></script>
+  </head>
+
+  <body>
+    <post-listener
+      endpoints='["/api/registro-articulos", "/api/user/logout","/api/registro-tienda", "/api/registro-barcode", "/api/get-item-by-barcode"]'
+    ></post-listener>
+
+    <!--INJECT:header-->
+
+    <main class="default-padding">
+      <h1 class="h1__title default-gap space-y title-font flex">
+        <span>Hola:</span>
+        <!--INJECT:user_tag-->
+      </h1>
+
+      <div class="flex-col-row">
+        <picture class="resize__image flex flex-center">
+          <img
+            src="/assets/images/hands_ticket.svg"
+            alt="registro related asset"
+          />
+        </picture>
+
+        <div>
+          <h2 class="h1__title space-y body-font">Comencemos registrando:</h2>
+
+          <details>
+            <summary>Una tienda</summary>
+
+            <form
+              class="flex flex-col default-gap defalut-padding-inset bgc-primary default-padding-inset space-y default-border-radius"
+            >
+              <label class="flex flex-col default-gap" for="storename">
+                <span>Nombre: </span>
+                <input
+                  required
+                  class="default-border-radius default-padding-inset border-bottom-solid"
+                  type="text"
+                  id="storename"
+                  name="storename"
+                />
+              </label>
+
+              <label class="flex flex-col default-gap" for="comments">
+                <span>Comentarios: </span>
+                <input
+                  class="default-border-radius space-y default-padding-inset border-bottom-solid"
+                  required
+                  type="text"
+                  id="comments"
+                  name="comments"
+                />
+              </label>
+
+              <button
+                class="cta"
+                success=" Guardando Información ✅"
+                ids='[ "storename", "comments" ]'
+                endpoint="/api/registro-tienda"
+                closest="form"
+                href="/registrar-productos/index.html"
+                error="No se pudo registrar ❌"
+                delay="1200"
+              >
+                Registrar tienda
+              </button>
+            </form>
+          </details>
+
+          <details class="space-y">
+            <summary>Barcode de un producto</summary>
+
+            <form
+              class="flex-col default-gap wide-inset-padding form--registro body-font space-y"
+            >
+              <label class="flex flex-col default-gap" for="item_name">
+                <span class="color-primary"> Nombre: </span>
+                <input
+                  required
+                  name="item_name"
+                  type="text"
+                  class="default-padding-inset"
+                  id="item_name"
+                  autocomplete="on"
+                />
+              </label>
+
+              <label class="flex flex-col default-gap" for="barcode">
+                <span class="color-primary"> Barcode: </span>
+                <input
+                  class="default-padding-inset"
+                  required
+                  name="barcode"
+                  type="text"
+                  id="barcode"
+                />
+              </label>
+
+              <fieldset>
+                <legend
+                  class="default-padding-inset flex-col-row color-primary"
+                >
+                  Tipo de presentacion:
+                </legend>
+                <label class="default-padding-inset color-primary-variant">
+                  <span class="w-50"> Individual </span>
+                  <input
+                    name="presentacion"
+                    type="radio"
+                    id="presentacion"
+                    value="individual"
+                /></label>
+
+                <label class="default-padding-inset color-primary-variant">
+                  <span class="w-50"> Par </span>
+                  <input
+                    name="presentacion"
+                    type="radio"
+                    value="par"
+                    id="presentacion"
+                /></label>
+
+                <label class="default-padding-inset color-primary-variant">
+                  <span class="w-50"> Tres-pack </span>
+                  <input
+                    name="presentacion"
+                    type="radio"
+                    value="tri-pack"
+                    id="presentacion"
+                /></label>
+
+                <label class="default-padding-inset color-primary-variant">
+                  <span class="w-50"> Cuatro-pack </span>
+                  <input
+                    name="presentacion"
+                    type="radio"
+                    value="cuatri-pack"
+                    id="presentacion"
+                /></label>
+
+                <label class="default-padding-inset color-primary-variant">
+                  <span class="w-50">Cantidad en mililitros</span>
+                  <input
+                    class="w-50 default-padding-inset"
+                    name="presentacion"
+                    type="number"
+                    placeholder="cuatri-pack"
+                    id="presentacion"
+                /></label>
+              </fieldset>
+
+              <button
+                class="cta"
+                success=" Guardando Barcode ✅"
+                ids='[ "item_name", "barcode", "presentacion" ]'
+                endpoint="/api/registro-barcode"
+                closest="form"
+                error="No se pudo registrar ❌"
+                delay="1200"
+              >
+                Registrar código <br />
+                de barras
+              </button>
+            </form>
+          </details>
+
+          <details class="space-y">
+            <summary>Un producto</summary>
+            <section class="flex-col space-y align-center">
+              <form
+                class="flex-col default-gap wide-inset-padding form--registro body-font"
+              >
+                <auto-fill
+                  event="api-return"
+                  info="'nombre','barcode','presentacion'"
+                  closest="form"
+                ></auto-fill>
+                <label class="flex flex-col default-gap" for="item_name">
+                  <span class="color-primary"> Nombre: </span>
+                  <input
+                    required
+                    name="item_name"
+                    type="text"
+                    id="item_name"
+                    autocomplete="on"
+                  />
+                </label>
+
+                <label class="flex flex-col default-gap" for="barcode">
+                  <span class="color-primary"> Barcode: </span>
+                  <barcode-post
+                    endpoint="/api/get-item-by-barcode"
+                    delay="150"
+                    emit="api-return"
+                  >
+                    <input
+                      name="barcode"
+                      type="text"
+                      id="barcode"
+                      placeholder="Ingresa el codigo de barras"
+                      autocomplete="off"
+                    />
+                  </barcode-post>
+                </label>
+
+                <fieldset>
+                  <legend
+                    class="default-padding-inset flex-col-row color-primary"
+                  >
+                    Tipo de presentacion:
+                  </legend>
+                  <label class="default-padding-inset color-primary-variant">
+                    <span class="w-50"> Individual </span>
+                    <input
+                      required
+                      name="presentacion"
+                      type="radio"
+                      id="presentacion"
+                      value="individual"
+                  /></label>
+
+                  <label class="default-padding-inset color-primary-variant">
+                    <span class="w-50"> Par </span>
+                    <input
+                      required
+                      name="presentacion"
+                      type="radio"
+                      value="par"
+                      id="presentacion"
+                  /></label>
+
+                  <label class="default-padding-inset color-primary-variant">
+                    <span class="w-50"> Tres-pack </span>
+                    <input
+                      required
+                      name="presentacion"
+                      type="radio"
+                      value="tri-pack"
+                      id="presentacion"
+                  /></label>
+
+                  <label class="default-padding-inset color-primary-variant">
+                    <span class="w-50"> Cuatro-pack </span>
+                    <input
+                      required
+                      name="presentacion"
+                      type="radio"
+                      value="cuatri-pack"
+                      id="presentacion"
+                  /></label>
+                </fieldset>
+
+                <label class="flex flex-col default-gap" for="amount">
+                  <span class="color-primary"> Cantidad: </span>
+                  <input
+                    required
+                    name="amount"
+                    autocomplete="on"
+                    id="amount"
+                    type="text"
+                  />
+                </label>
+                <label class="flex flex-col default-gap" for="price">
+                  <span class="color-primary"> Precio: </span>
+                  <input required name="price" id="price" type="text" />
+                </label>
+                <label class="flex flex-col default-gap" for="place">
+                  <span class="color-primary"> Lugar de la compra: </span>
+                  <select-options endpoint="/api/get-tiendas">
+                    <select
+                      id="place"
+                      name="place"
+                      required
+                      class="default-padding-inset"
+                    >
+                      <option value="">Selecciona una tienda...</option>
+                    </select>
+                  </select-options>
+                </label>
+
+                <label class="flex flex-col default-gap" for="date">
+                  <span class="color-primary"> Fecha: </span>
+                  <input
+                    class="default-border-radius default-padding-inset border-bottom-solid"
+                    name="date"
+                    id="date"
+                    required
+                    type="date"
+                  />
+                </label>
+
+                <br />
+                <br />
+                <button
+                  class="cta"
+                  closest="form"
+                  endpoint="/api/registro-articulos"
+                  success=" Guardando Información ✅"
+                  ids='[ "date", "barcode", "presentacion", "item_name", "price", "place", "description", "amount" ]'
+                  error="No se pudo registrar ❌"
+                  delay="2000"
+                >
+                  Guardar
+                </button>
+              </form>
+            </section>
+          </details>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

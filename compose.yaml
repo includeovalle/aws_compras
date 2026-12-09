@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: compras
+    env_file:
+      - .env
+    ports:
+      - "3005:3005"
+    restart: unless-stopped

@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "outDir": "./dist",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "baseUrl": ".",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "paths": {
+      "#config": ["./config.js"],
+      "#lib": ["./lib/index.js"],
+      "#middleware": ["./middleware/index.js"],
+      "#src": ["./src/index.js"],
+      "#utils": ["./utils.js"],
+      "#singleton": ["./src/singleton/index.js"],
+      "#error": ["./src/error/index.js"],
+      "#db": ["./db/index.js"],
+      "#db/schema": ["./db/schema/index.js"]
+    }
+  },
+  "exclude": ["node_modules", "dist"],
+  "include": [
+    "index.ts",
+    "package.json",
+    "src",
+    "lib",
+    "middleware",
+    "utils.ts",
+    "config.ts",
+    "db",
+    "test",
+    "./db/schema",
+    "frontend"
+  ]
+}

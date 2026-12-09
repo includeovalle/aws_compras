@@ -1,0 +1,75 @@
+.custom--table {
+  max-width: 85vw;
+  overflow-x: auto;
+  font-family: "Roboto-Medium", sans-serif;
+}
+.custom--table table {
+  background-color: var(--white);
+  border-radius: var(--default-border-radius);
+  width: min-content;
+  font-family: "Roboto-Medium", sans-serif;
+  @media (min-width: 768px) {
+    width: max-content;
+  }
+  @media (prefers-color-scheme: dark) {
+    background-color: var(--silver);
+    color: var(--secondary);
+    font-weight: 400;
+  }
+}
+
+.custom--table table > thead tr th {
+  padding: var(--default-padding-inset);
+}
+.custom--table table > thead tr {
+  background-color: var(--secondary-light);
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.custom--table table > tbody th,
+td {
+  border: 1px solid rgb(160 160 160);
+  text-align: center;
+  padding: var(--default-padding-inset);
+}
+
+.custom--table dialog {
+  margin: 10% auto;
+  padding: calc(2 * var(--default-padding-inset));
+  border-radius: var(--default-border-radius);
+  border-color: var(--white);
+}
+
+/* .custom--table dialog::backdrop{ */
+/*   background-color: var(--silver-tint); */
+/* } */
+.custom--table dialog form div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.custom--table menu {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1rem;
+}
+
+.custom--table menu button {
+  padding: var(--default-padding-inset);
+  color: var(--primary);
+  background-color: var(--secondary);
+  border-radius: var(--default-border-radius);
+  cursor: pointer;
+  flex: 1 0 45%;
+}
+
+#datePicker {
+  display: inline-block;
+  height: max-content;
+  border-radius: var(--default-border-radius);
+  padding: var(--default-padding-inset);
+  border-color: var(--secondary-light);
+}

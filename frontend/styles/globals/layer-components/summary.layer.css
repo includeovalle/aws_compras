@@ -1,0 +1,16 @@
+.teams__details {
+  padding: var(--default-padding-inset);
+}
+
+.teams__details summary {
+  font-size: 2em;
+  min-width: 30%;
+  font-weight: bold;
+  padding: var(--default-padding-inset);
+  cursor: pointer;
+  font-family: "Roboto-Medium", sans-serif;
+}
+
+.teams__details h2 {
+  text-align: center;
+}

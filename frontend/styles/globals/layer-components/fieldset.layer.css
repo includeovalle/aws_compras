@@ -1,0 +1,13 @@
+.analisis__fieldset {
+  max-height: 35vh;
+  height: 100%;
+  padding: var(--default-padding-inset);
+  overflow-y: auto;
+  padding-bottom: 0.5em;
+}
+.analisis__fieldset legend {
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--font-clamp);
+  padding-bottom: 0.5em;
+}

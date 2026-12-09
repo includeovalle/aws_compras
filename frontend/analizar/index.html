@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <title>Analizar</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../public/favicon.ico" />
+    <link href="../styles/index.css" rel="stylesheet" />
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/loadSpinner/index.js"
+      defer
+    ></script>
+    <meta name="description" content="Analiza tus registros y a tus equipos" />
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/proxyStore/index.js"
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncTable/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncTag/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/rowOpenDialog/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncButton/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncIf/index.js"
+      defer
+    ></script>
+
+    <script type="module" src="./index.js"></script>
+  </head>
+
+  <body>
+    <loading-component loadingtime="700">
+      <post-listener
+        endpoints='["/api/update", "/api/delete", "/logout" ]'
+      ></post-listener>
+
+      <proxy-store
+        endpoints='["/api/user", "/api/data", "/api/teams/all", "/api/team-registers" ]'
+        objectname="localStore"
+      ></proxy-store>
+      <header>
+        <ul>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/equipos"
+                ><img src="/assets/icons/equipos.svg" alt="" />
+                <figcaption>Equipos</figcaption>
+              </a>
+            </figure>
+          </li>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/"
+                ><img src="/assets/icons/registrar.svg" alt="" />
+                <figcaption>Registrar</figcaption>
+              </a>
+            </figure>
+          </li>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/analizar"
+                ><img src="/assets/icons/analizar.svg" alt="" />
+                <figcaption>Analizar</figcaption>
+              </a>
+            </figure>
+          </li>
+
+          <li>
+            <button
+              success="Esperamos vuelvas pronto"
+              endpoint="/logout"
+              class="body-font cta__image"
+              href="/"
+            >
+              <figure>
+                <img src="/assets/icons/salir.svg" alt="" />
+                <figcaption>Salir</figcaption>
+              </figure>
+            </button>
+          </li>
+        </ul>
+      </header>
+      <main>
+        <br />
+        <h1 class="h1__title title-font">
+          Hola
+          <async-tag
+            endpoint="/api/user"
+            searchAttribute="user"
+            storedData="localStore"
+          >
+            <strong slot="tag">user name</strong>
+          </async-tag>
+        </h1>
+
+        <fieldset class="analisis__fieldset">
+          <legend>Mis registros</legend>
+
+          <section class="menu flex-row align-center">
+            <async-table
+              class="custom--table default-padding-inset"
+              endpoint="/api/data"
+              hideFromView="usuario"
+              searchAttribute="data"
+            >
+              <p slot="tag">No has registrado nada</p>
+
+              <div data-extra-slot style="display: none">
+                <open-dialog
+                  closeButton="data-edit-close"
+                  openDialog="data-edit"
+                  searchAttributes='["id", "fecha", "compra", "cantidad", "costo", "lugar", "notas"]'
+                  ><button class="cta font-small">Editar</button></open-dialog
+                >
+
+                <open-dialog
+                  closeButton="data-delete-close"
+                  openDialog="data-delete"
+                  searchAttributes='["id","fecha","compra","costo"]'
+                  ><button class="cta font-small">Borrar</button></open-dialog
+                >
+              </div>
+            </async-table>
+          </section>
+        </fieldset>
+
+        <async-if
+          endpoint="/api/team-registers"
+          storedData="localStore"
+          searchAttribute="data"
+        >
+          <br slot="tag" />
+          <br slot="tag" />
+          <br slot="tag" />
+          <br slot="tag" />
+
+          <fieldset slot="tag" class="analisis__fieldset">
+            <legend>Registros de equipos</legend>
+
+            <section slot="tag" class="menu flex-row align-center">
+              <async-table
+                class="custom--table default-padding-inset"
+                endpoint="/api/team-registers"
+                hideFromView="id"
+                searchAttribute="data"
+              >
+              </async-table>
+            </section>
+          </fieldset>
+        </async-if>
+      </main>
+
+      <async-if
+        endpoint="/api/data"
+        storedData="localStore"
+        searchAttribute="data"
+      >
+        <!-- Dialog Modal for Editing Row -->
+        <dialog slot="tag" data-edit class="teams__dialog">
+          <button class="close" data-edit-close>
+            ❌ <br />
+            cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h3>Editar producto:</h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="Actualizado"
+              error="No se pudo editar ❌"
+              endpoint="/api/update"
+              class="cta font-small"
+              href="/analizar"
+              ids='[ "id", "fecha", "compra", "cantidad", "costo", "lugar", "notas"]'
+            >
+              ACTUALIZAR
+            </button>
+          </form>
+        </dialog>
+
+        <dialog slot="tag" data-delete class="teams__dialog">
+          <button class="close" data-delete-close>
+            ❌ <br />
+            cerrar
+          </button>
+          <form class="form--registro wide-inset-padding" method="dialog">
+            <h3>Borrar producto</h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <menu>
+              <button
+                success="Actualizado"
+                error="No se pudo editar ❌"
+                ids='["id" ]'
+                endpoint="/api/delete"
+                class="txt-white default-padding-inset bg-white font-small default-border-radius"
+                href="/analizar"
+              >
+                Borrar REGISTRO
+              </button>
+            </menu>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams/all"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <footer slot="default" class="footer">
+          <a href="https://www.soultech.studio">
+            Una creación de soultech studio 🚀</a
+          >
+        </footer>
+
+        <footer slot="tag" class="footer relative__footer">
+          <a href="https://www.soultech.studio">
+            Una creación de soultech studio 🚀</a
+          >
+        </footer>
+      </async-if>
+    </loading-component>
+  </body>
+</html>

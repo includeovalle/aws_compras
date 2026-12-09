@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <title>Forma tu equipo</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../public/favicon.ico" />
+    <link href="../styles/index.css" rel="stylesheet" />
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/loadSpinner/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/proxyStore/index.js"
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncTable/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncIf/index.js"
+      defer
+    ></script>
+
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncTag/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/rowOpenDialog/index.js"
+      defer
+    ></script>
+    <script
+      type="module"
+      src="https://carlosraul.am/cdn/asyncButton/index.js"
+    ></script>
+
+    <script type="module" src="./index.js"></script>
+  </head>
+
+  <body>
+    <loading-component loadingtime="700">
+      <proxy-store
+        endpoints='["/api/user", "/api/teams", "/api/teams/all",  "/api/teams/pending"]'
+        objectname="localStore"
+      ></proxy-store>
+
+      <post-listener
+        endpoints='["/api/teams/control", "/api/teams/leave", "/api/teams/invite", "/api/teams/share", "/api/teams", "/api/teams/delete", "/logout", "/api/teams/edit"]'
+      ></post-listener>
+      <header>
+        <ul>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/equipos"
+                ><img src="/assets/icons/equipos.svg" alt="" />
+                <figcaption>Equipos</figcaption>
+              </a>
+            </figure>
+          </li>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/"
+                ><img src="/assets/icons/registrar.svg" alt="" />
+                <figcaption>Registrar</figcaption>
+              </a>
+            </figure>
+          </li>
+          <li>
+            <figure class="body-font cta__image">
+              <a href="/analizar"
+                ><img src="/assets/icons/analizar.svg" alt="" />
+                <figcaption>Analizar</figcaption>
+              </a>
+            </figure>
+          </li>
+
+          <li>
+            <button
+              success="Esperamos vuelvas pronto"
+              endpoint="/logout"
+              class="body-font cta__image"
+              href="/"
+            >
+              <figure>
+                <img src="/assets/icons/salir.svg" alt="" />
+                <figcaption>Salir</figcaption>
+              </figure>
+            </button>
+          </li>
+        </ul>
+      </header>
+      <main>
+        <br />
+        <br />
+
+        <h1 class="h1__title title-font">
+          Hola
+          <async-tag
+            endpoint="/api/user"
+            searchAttribute="user"
+            storedData="localStore"
+          >
+            <strong slot="tag">user name</strong> </async-tag
+          >&nbsp;revisa 🔎
+        </h1>
+
+        <br />
+
+        <details class="teams__details" name="equipos">
+          <summary>Tus invitaciones a equipos:</summary>
+          <async-if
+            endpoint="/api/teams/pending"
+            storedData="localStore"
+            searchAttribute="data"
+          >
+            <h2 class="body-font" slot="tag">Te invitaron a:</h2>
+          </async-if>
+
+          <div class="flex-row align-center">
+            <async-table
+              class="custom--table wide-inset-padding"
+              endpoint="/api/teams/pending"
+              searchAttribute="data"
+              hideFromView="guest"
+            >
+              <br slot="tag" />
+              <br slot="tag" />
+              <br slot="tag" />
+              <br slot="tag" />
+              <strong slot="tag"
+                >Actualmente no tienes invitaciones para equipo.</strong
+              >
+
+              <div data-extra-slot style="display: none">
+                <row-post class="cta" searchAttributes='["equipo","aceptado"]'>
+                  <button
+                    id="sender"
+                    endpoint="/api/teams/accept"
+                    error="No se pudo unir"
+                  >
+                    Aceptar
+                  </button>
+                </row-post>
+              </div>
+            </async-table>
+          </div>
+        </details>
+        <br />
+
+        <details class="teams__details" open name="equipos">
+          <summary>Tu equipo:</summary>
+
+          <div class="flex-row align-center">
+            <async-table
+              class="custom--table wide-inset-padding"
+              endpoint="/api/teams"
+              searchAttribute="teams"
+              hideFromView="owner_id,id"
+            >
+              <p slot="tag">Actualmente no tienes equipos.</p>
+              <h3 slot="tag">Crea un equipo:</h3>
+              <br slot="tag" />
+              <open-dialog
+                closeButton="data-modal-create-close"
+                openDialog="data-create-team"
+              >
+                <button class="cta">CREA TU EQUIPO</button>
+              </open-dialog>
+
+              <div data-extra-slot style="display: none">
+                <open-dialog
+                  closeButton="data-edit-close"
+                  openDialog="data-edit"
+                  searchAttributes='["name"]'
+                >
+                  <button class="cta font-small">Editar</button>
+                </open-dialog>
+                <open-dialog
+                  closeButton="data-delete-team-close"
+                  openDialog="data-delete-team"
+                  searchAttributes='["name"]'
+                >
+                  <button class="cta font-small">Borrar equipo</button>
+                </open-dialog>
+                <open-dialog
+                  closeButton="data-invite-users-close"
+                  openDialog="data-invite-users"
+                >
+                  <button class="cta font-small">Invitar a este equipo</button>
+                </open-dialog>
+              </div>
+            </async-table>
+          </div>
+
+          <br />
+          <br />
+
+          <async-if
+            endpoint="/api/teams"
+            storedData="localStore"
+            searchAttribute="teams"
+          >
+            <h2 class="body-font" slot="tag">Miembros de mi equipo</h2>
+          </async-if>
+          <div class="flex-row align-center">
+            <async-table
+              class="custom--table wide-inset-padding"
+              endpoint="/api/teams/control"
+              searchAttribute="teams"
+              hideFromView="equipo,id"
+            >
+              <div data-extra-slot style="display: none">
+                <open-dialog
+                  closeButton="data-control-close"
+                  openDialog="data-control"
+                  searchAttributes='["usuario"]'
+                  ><button class="cta font-small">
+                    Remover de Equipo
+                  </button></open-dialog
+                >
+              </div>
+            </async-table>
+          </div>
+        </details>
+
+        <br />
+
+        <details class="teams__details" name="equipos">
+          <summary>Administra tus equipos:</summary>
+
+          <async-if
+            endpoint="/api/teams"
+            storedData="localStore"
+            searchAttribute="teams"
+          >
+            <h2 class="body-font" slot="tag">
+              Los equipos a los que perteneces
+            </h2>
+          </async-if>
+
+          <br />
+
+          <p class="body-font">
+            Pertenecer a un equipo te permite visualizar los articulos que los
+            otros miembros de un equipo han registrado.
+          </p>
+          <p class="body-font">
+            A la vez que compartes los articulos que tu has registrado.
+          </p>
+
+          <br />
+
+          <div class="flex-row align-center">
+            <async-table
+              class="custom--table wide-inset-padding"
+              endpoint="/api/teams/all"
+              searchAttribute="teams"
+              hideFromView="id, usuario"
+            >
+              <div data-extra-slot style="display: none">
+                <open-dialog
+                  closeButton="data-show-records-close"
+                  openDialog="data-show-records"
+                  searchAttributes='["equipo", "compartir mis registros"]'
+                  ><button class="cta font-small">
+                    Mostrar/ Ocultar
+                  </button></open-dialog
+                >
+                <open-dialog
+                  closeButton="data-leave-team-close"
+                  openDialog="data-leave-team"
+                  searchAttributes='["equipo"]'
+                  ><button class="cta font-small">
+                    Salir de este equipo
+                  </button></open-dialog
+                >
+              </div>
+            </async-table>
+          </div>
+        </details>
+      </main>
+
+      <async-if
+        endpoint="/api/teams"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <!-- Dialog Modal for Editing team -->
+        <dialog data-edit class="teams__dialog">
+          <button class="close" data-edit-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h3>Cambia el nombre:</h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="ACTUALIZADO"
+              error="No se pudo cambiar el nombre ❌"
+              endpoint="/api/teams/edit"
+              class="cta font-small"
+              href="/equipos"
+              ids='["name"]'
+            >
+              Cambiar NOMBRE
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <!-- Team control MODAL -->
+        <dialog slot="tag" data-control class="teams__dialog">
+          <button class="close" data-control-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h3>
+              <async-tag
+                endpoint="/api/user"
+                searchAttribute="user"
+                storedData="localStore"
+              >
+                <span slot="tag">username</span></async-tag
+              >, seguro quieres borrar a:
+            </h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="Borrando"
+              error="No se pudo eliminar"
+              endpoint="/api/teams/control"
+              class="cta font-small"
+              href="/equipos"
+              ids='["usuario"]'
+            >
+              Confirmar
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams/all"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <!-- Dialog Modal for share with team -->
+        <dialog data-show-records class="teams__dialog">
+          <button class="close" data-show-records-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h3>Dejar de mostrar tus registros en:</h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="Actualizando preferencias"
+              error="No se pudo cambiar la configuracion"
+              endpoint="/api/teams/share"
+              class="cta font-small"
+              href="/equipos"
+              ids='["equipo","compartir_mis_registros"]'
+            >
+              Confirmar
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams/all"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <!-- Dialog Modal for Editing team -->
+        <dialog slot="tag" data-leave-team class="teams__dialog">
+          <button class="close" data-leave-team-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h3>¿Deseas salir de este equipo?</h3>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="Saliendo"
+              error="No se pudo abandonar el equipo ❌"
+              endpoint="/api/teams/leave"
+              class="cta font-small"
+              href="/equipos"
+              ids='["equipo"]'
+            >
+              Salir del equipo
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <!-- Dialog Modal for DELETING team -->
+        <dialog slot="tag" data-delete-team class="teams__dialog">
+          <button class="close" data-delete-team-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h2>Eliminar</h2>
+            <div class="flex-around flex-col" slot="edit-fields"></div>
+            <button
+              success="Eliminado"
+              error="No se pudo eliminar ❌"
+              endpoint="/api/teams/delete"
+              class="txt-danger default-padding-inset bg-white font-small default-border-radius"
+              href="/equipos"
+              ids='["name"]'
+            >
+              BORRAR EQUIPO
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <dialog
+          slot="default"
+          data-create-team
+          class="teams__dialog wide-inset-padding"
+        >
+          <button class="close" data-modal-create-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form class="flex-col">
+            <label for="name">
+              Nombre de tu equipo:
+              <input type="text" id="name" name="name" />
+            </label>
+            <button
+              slot="default"
+              class="cta"
+              href="/equipos"
+              endpoint="/api/teams"
+              success=" Guardando Información ✅"
+              ids='["name"]'
+              error="No se pudo registrar ❌"
+            >
+              Crear EQUIPO
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <!-- Dialog Modal for INVITING NEW USERS INTO TEAM -->
+      <async-if
+        endpoint="/api/teams"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <dialog slot="tag" data-invite-users class="teams__dialog">
+          <button class="close" data-invite-users-close>
+            ❌ <br />
+            Cerrar
+          </button>
+          <form
+            class="form--registro wide-inset-padding flex-col"
+            method="dialog"
+          >
+            <h2>Invitar a</h2>
+            <label for="username">
+              Invitar a usuario:
+              <input
+                type="text"
+                placeholder="Escribe el nombre:"
+                autofocus="true"
+                id="username"
+                name="username"
+              />
+            </label>
+            <button
+              success="Invitando"
+              error="No se pudo invitar ❌"
+              endpoint="/api/teams/invite"
+              class="txt-danger default-padding-inset bg-white font-small default-border-radius"
+              href="/equipos"
+              ids='["username"]'
+            >
+              INVITAR
+            </button>
+          </form>
+        </dialog>
+      </async-if>
+
+      <async-if
+        endpoint="/api/teams/all"
+        storedData="localStore"
+        searchAttribute="teams"
+      >
+        <footer slot="default" class="footer">
+          <a href="https://www.soultech.studio">
+            Una creación de soultech studio 🚀</a
+          >
+        </footer>
+
+        <footer slot="tag" class="footer relative__footer">
+          <a href="https://www.soultech.studio">
+            Una creación de soultech studio 🚀</a
+          >
+        </footer>
+      </async-if>
+    </loading-component>
+  </body>
+</html>

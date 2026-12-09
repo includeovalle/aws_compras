@@ -1,0 +1,34 @@
+header {
+  display: flex;
+  justify-content: center;
+  color: var(--white);
+  padding: var(--default-padding) var(--default-padding-inset);
+  background-color: var(--primary);
+  width: calc(var(--full) - (2 * var(--default-padding-inset)));
+}
+
+header ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--default-gap);
+  padding: 0;
+  margin: 0;
+  /* width: calc(var(--full) - (2 * var(--default-padding-inset))); */
+  list-style: none;
+  @media (width >= 768px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+header ul li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+header ul li figure {
+  width: 100%;
+  & figcaption {
+    color: var(--primary-light);
+  }
+}
