@@ -18,14 +18,15 @@ jobs:
           node-version: "26"
           cache: "npm"
 
-      - name: Install dependencies & run all tests
+      - name: Install dependencies, build & run all tests
         env:
           DATABASE_WRITE_URL: ${{ secrets.TEST_DATABASE_WRITE_URL }}
         run: |
           printf 'DATABASE_WRITE_URL=%s\n' "$DATABASE_WRITE_URL" > .env
           npm ci
+          npm run build
           npm run test:all
-
+          
   deploy:
     needs: test
     runs-on: ubuntu-latest
