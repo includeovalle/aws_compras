@@ -6,6 +6,11 @@ services:
     container_name: compras
     env_file:
       - .env
-    ports:
-      - "3005:3005"
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3005:3005"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m

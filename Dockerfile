@@ -19,6 +19,7 @@ RUN npm run build
 
 # 3. Dependencias, archivos y build del frontend -> /app/frontend/dist
 FROM base AS frontend-build
+RUN apk add --no-cache bash gawk
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -32,6 +33,9 @@ COPY frontend/styles ./styles
 COPY frontend/index.html frontend/main.js frontend/templates.html frontend/vite.config.js ./
 RUN npm run build
 
+WORKDIR /app
+COPY scripts ./scripts
+RUN chmod +x ./scripts/templateInjector.sh && ./scripts/templateInjector.sh
 # 4. Imagen final de runtime (Node 26, solo producción + psql)
 FROM base AS runner
 ENV NODE_ENV=production
