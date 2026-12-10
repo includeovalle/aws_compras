@@ -17,7 +17,7 @@ export const DATABASE_WRITE_URL =
   `postgres://${DB_WRITE_USER}:${encodeURIComponent(PASSWORD_WRITE!)}@${DB_HOST}:${DB_PORT}/${DATABASE}`;
 
 export const DATABASE_READ_URL =
-  process.env.DATABASE_READ_URL ||
+  process.env.DATABASE_WRITE_URL ||
   `postgres://${DB_READ_USER}:${encodeURIComponent(PASSWORD_READ!)}@${DB_HOST}:${DB_PORT}/${DATABASE}`;
 
 export const port = Number(PORT);

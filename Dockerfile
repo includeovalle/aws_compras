@@ -42,7 +42,7 @@ RUN apk add --no-cache postgresql-client \
   && addgroup -S appgroup && adduser -S appuser -G appgroup
 
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --include=dev && npm cache clean --force 
 
 COPY --from=backend-build --chown=appuser:appgroup /app/dist ./dist
 COPY --from=backend-build --chown=appuser:appgroup /app/config.ts ./config.ts

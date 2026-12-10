@@ -1,11 +1,29 @@
-import { defineConfig } from "drizzle-kit";
-import { DATABASE_WRITE_URL } from "#config";
+import { drizzle } from "drizzle-orm/node-postgres";
+import pkg from "pg";
 
-export default defineConfig({
-  schema: "./db/schema/index.ts",
-  out: "./db/drizzle/migrations",
-  dialect: "postgresql",
-  dbCredentials: {
-    url: DATABASE_WRITE_URL,
-  },
-});
+const { Pool } = pkg;
+
+function buildPoolConfig(rawUrl: string | undefined) {
+  if (!rawUrl) {
+    return { connectionString: rawUrl };
+  }
+
+  const url = new URL(rawUrl);
+  const sslMode = url.searchParams.get("sslmode");
+  const isRds = url.hostname.endsWith(".rds.amazonaws.com");
+
+  url.searchParams.delete("sslmode");
+  url.searchParams.delete("uselibpqcompat");
+
+  const useSsl = isRds || Boolean(sslMode);
+
+  return {
+    connectionString: url.toString(),
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
+}
+
+export function createPgDrizzle(connectionString: string | undefined) {
+  const pool = new Pool(buildPoolConfig(connectionString));
+  return drizzle(pool);
+}
