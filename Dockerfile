@@ -10,7 +10,6 @@ RUN npm ci
 FROM backend-deps AS backend-build
 COPY tsconfig.json tsconfig.build.json drizzle.config.ts ./
 COPY config.ts index.ts utils.ts ./
-COPY utils ./utils
 COPY db ./db
 COPY lib ./lib
 COPY middleware ./middleware
