@@ -4,43 +4,42 @@
   "main": "index.ts",
   "type": "module",
   "imports": {
-  "#config": {
-    "development": "./config.ts",
-    "default": "./dist/config.js"
-  },
-  "#lib": {
-    "development": "./lib/index.ts",
-    "default": "./dist/lib/index.js"
-  },
-  "#middleware": {
-    "development": "./middleware/index.ts",
-    "default": "./dist/middleware/index.js"
-  },
-  "#src": {
-    "development": "./src/index.ts",
-    "default": "./dist/src/index.js"
-  },
-  "#utils": {
-    "development": "./utils.ts",
-    "default": "./dist/utils.js"
-  },
-  "#singleton": {
-    "development": "./src/singleton/index.ts",
-    "default": "./dist/src/singleton/index.js"
-  },
-  "#error": {
-    "development": "./src/error/index.ts",
-    "default": "./dist/src/error/index.js"
-  },
-  "#db": {
-    "development": "./db/index.ts",
-    "default": "./dist/db/index.js"
-  },
-  "#db/schema": {
-    "development": "./db/schema/index.ts",
-    "default": "./dist/db/schema/index.js"
-  }
-
+    "#config": {
+      "development": "./config.ts",
+      "default": "./dist/config.js"
+    },
+    "#lib": {
+      "development": "./lib/index.ts",
+      "default": "./dist/lib/index.js"
+    },
+    "#middleware": {
+      "development": "./middleware/index.ts",
+      "default": "./dist/middleware/index.js"
+    },
+    "#src": {
+      "development": "./src/index.ts",
+      "default": "./dist/src/index.js"
+    },
+    "#utils": {
+      "development": "./utils.ts",
+      "default": "./dist/utils.js"
+    },
+    "#singleton": {
+      "development": "./src/singleton/index.ts",
+      "default": "./dist/src/singleton/index.js"
+    },
+    "#error": {
+      "development": "./src/error/index.ts",
+      "default": "./dist/src/error/index.js"
+    },
+    "#db": {
+      "development": "./db/index.ts",
+      "default": "./dist/db/index.js"
+    },
+    "#db/schema": {
+      "development": "./db/schema/index.ts",
+      "default": "./dist/db/schema/index.js"
+    }
   },
   "scripts": {
     "dev": "./scripts/dev.sh",

@@ -7,7 +7,7 @@ export const {
   PASSWORD_READ,
   DB_WRITE_USER,
   DB_READ_USER,
-  DB_HOST = "localhost",
+  DB_HOST,
   DATABASE,
   DB_PORT = "5432",
 } = process.env;
