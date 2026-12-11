@@ -1,156 +1,76 @@
-# Node 22 template Template
+# aws_compras (`compras.eduba.lat`)
 
-## Instalacion:
+[![Architecture diagram of includeovalle/aws_compras](https://gitdiagram.com/includeovalle/aws_compras/diagram.png)](https://gitdiagram.com/includeovalle/aws_compras?utm_source=readme&utm_medium=picture)
 
-Este proyecto se compone con dos archivos `package.json` uno en el backend (raiz) otro en la carpeta frontend por lo que cada ambiente maneja sus propias dependencias de manera indepenediente.
+Full-stack web application built with Node.js, TypeScript, PostgreSQL, and Drizzle ORM, deployed on AWS EC2 with Docker, monitored via Google Cloud Logging through the Google Cloud Ops Agent, and automated with a GitHub Actions CI/CD pipeline.
 
-Tanto el backend (raiz) como la carpeta frontend contienen un archivo `.nvmrc`
+## Architecture & How It Works
 
-Por lo que descagaremos [NVM](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating)
+* **Backend & Core Logic:** Node.js (`>=26.0.0`, tested on v26) with TypeScript (`tsconfig.json` and `tsconfig.build.json`), compiling output to `dist/`.
+* **Database & ORM:** PostgreSQL managed with **Drizzle ORM** and **Drizzle Kit** (`drizzle.config.ts` and `db/writer.drizzle.ts`).
+* **Frontend & Utilities:** Application modules and assets organized under `frontend/`, `lib/`, `middleware/`, `src/`, `scripts/`, `utils.ts`, `index.ts`, and `config.ts`.
+* **Containerization & Deployment:** Packaged with `Dockerfile` and `compose.yml` on an AWS EC2 instance, served behind Nginx at `https://compras.eduba.lat/`.
+* **Google Cloud Observability:** The **Google Cloud Ops Agent** (GCP project `compras` / `compras-436420`) collects logs from Nginx and the `compras` Docker container via `/etc/google-cloud-ops-agent/config.yaml`. Because the container hash changes every time the container is recreated, `/usr/local/bin/update-ops-agent-compras.sh` resolves the active `LogPath` via `docker inspect`, updates `config.yaml` (after backing it up to `config.yaml.bak`), and restarts `google-cloud-ops-agent`.
+* **CI/CD (GitHub Actions):** Configured in `.github/workflows/deploy.yml` on pushes to `main`:
+  1. **`test` job:** Sets up Node.js, generates `.env` with `DATABASE_WRITE_URL`, installs dependencies via `npm ci`, compiles `dist/` with `npm run build`, and runs `npm run test:all` (executing tests against an ephemeral database).
+  2. **`deploy` job:** Runs only if `test` succeeds (`needs: test`), connects via SSH to the EC2 instance, updates the application container, and executes `/usr/local/bin/update-ops-agent-compras.sh` via a `NOPASSWD` rule in `/etc/sudoers.d/ops-agent-compras`.
 
-Posterior a eso instalaremos la version del .nmvrc con el comando en tu terminal:
+## Project Structure
 
-`nvm install ` tanto en el proyecto raiz como en la carpeta `frontend`
+```text
+├── src/                  # Application modules and test suites (*.test.ts)
+├── db/                   # Drizzle schemas and database configuration (writer.drizzle.ts)
+├── lib/                  # Shared libraries and helpers
+├── middleware/           # Application middlewares
+├── frontend/             # Frontend assets and UI files
+├── scripts/              # Development, server, and database helper scripts
+├── dist/                 # Compiled TypeScript output (git-ignored)
+├── Dockerfile            # Container image definition
+├── compose.yml           # Docker Compose service orchestration
+├── drizzle.config.ts     # Drizzle Kit configuration
+├── tsconfig.json         # Base TypeScript configuration
+├── tsconfig.build.json   # Build-specific TypeScript configuration (outputs to dist/)
+└── package.json          # Dependencies and npm scripts
+```
 
-Tenemos todo listo para instalar las dependencias del proyecto; desde la carpeta raiz del proyecto usa el siguiente codigo:
+### Real-Time Observability (Google Cloud Logging)
 
-`npm install && cd frontend && npm install`
-
-## Scripts:
-
-### Backend:
-
-    -	`npm run dev
-    -	`npm run serve
-    -	`db:generate`
-    -	`db:push`
-    -	`compile`
-    -	`test`
-    -	`test:all`
-
-### Frontend
-
-    - `npm run dev
-    -  `npm run build`
-
-### Backend
-
-El backend esta configurado para servir el build del /frontend/dist.
-Esta escrito con node 22+ esto significa que tiene soporte para typescript por defecto.
-Adicional estamos evitando el uso de frameworks, por lo que se aprovecha al maximo node.js.
-Se ha configurado drizzle para generar las tablas en la base de datos.
-
-### Frontend
-
-En el frontend estamos empaquetando con vite, aprovechando el vite build y sus configuraciones de webpack.
-Esta pensado para crear [Web-components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components) de javascript puros a la vez que se trabaja con css y html puros.
-
-Los archivos .js que se quieren incluir en build del frontend se deben incluir en /frontend/vite.config.js
-
-## Estructura
+![Nginx and Docker container logs in Google Cloud Logging](./docs/screenshots/logs-explorer.png)
 
 ---
-
-```
-frontend/
-| foro/
-| | index.html
-| | index.js
-| protected/
-| | index.html
-| | index.js
-| public/
-| | assets
-| styles/
-| | components
-| | index.css
-| | keyframes
-| | reset.css
-| | utils.css
-| | variables.css
-| tablero/
-| | index.html
-| | index.js
-| .gitignore
-| index.html
-| main.js
-| package.json
-| vite.config.js
-```
-
+## Esp
 ---
+Aplicación full-stack construida con Node.js, TypeScript, PostgreSQL y Drizzle ORM, desplegada en AWS EC2 con Docker y conectada a Google Cloud Logging mediante Google Cloud Ops Agent, con pipeline de CI/CD en GitHub Actions.
 
-```
-backend/
-| .git/
-| db/
-| | drizzle/
-| | schema/
-| | | users/
-| | | index.ts
-| | db-read.test.ts
-| | deleter.drizzle.ts
-| | index.ts
-| | pool.deleter.drizzle.ts
-| | pool.reader.drizzle.ts
-| | pool.writer.drizzle.ts
-| | reader.drizzle.ts
-| | writer.drizzle.ts
-| lib/
-| | user/
-| | README.md
-| | index.ts
-| middleware/
-| | allowCors.ts
-| | index.ts
-| | jsonParser.ts
-| | parserCookies.ts
-| | routerHandler.ts
-| | sessionGatedViews.ts
-| | sessionHandler.ts
-| | staticFileHandler.ts
-| scripts/
-| | serve.sh*
-| src/
-| | error/
-| | logger/
-| | singleton/
-| | user/
-| | index.ts
-| | userInfo.js
-| | visionGeneral.js
-| test/
-| | index.ts
-| .gitignore
-| .nvmrc
-| README.md
-| config.ts
-| drizzle.config.ts
-| index.ts
-| package.json
-| tsconfig.build.json
-| tsconfig.json
-| utils.ts
-```
+## Arquitectura y funcionamiento
 
-NOTA:
-Este proyecto necesita valores válidos para la base de datos PostgreSQL en el archivo `.env`
-.
-Actualizar `lib/db/index` para cargar más o menos roles de usuario para la base de datos
+* **Backend y lógica de negocio:** Node.js (`>=26.0.0`, probado en v26) con TypeScript (`tsconfig.json` y `tsconfig.build.json`), compilando la salida a `dist/`.
+* **Base de datos y ORM:** PostgreSQL gestionado con **Drizzle ORM** y **Drizzle Kit** (`drizzle.config.ts` y `db/writer.drizzle.ts`).
+* **Frontend y utilidades:** Archivos en `frontend/`, `lib/`, `middleware/`, `src/`, `scripts/`, `utils.ts`, `index.ts` y `config.ts`.
+* **Contenedorización y despliegue:** Empaquetado con `Dockerfile` y `compose.yml` en una instancia AWS EC2, servido detrás de Nginx en `https://compras.eduba.lat/`.
+* **Observabilidad en Google Cloud:** El **Google Cloud Ops Agent** (proyecto GCP `compras` / `compras-436420`) recolecta logs de Nginx y del contenedor `compras` desde `/etc/google-cloud-ops-agent/config.yaml`. Como el hash del contenedor cambia en cada recreación, el script `/usr/local/bin/update-ops-agent-compras.sh` obtiene el `LogPath` actual con `docker inspect`, actualiza `config.yaml` (respaldando antes en `config.yaml.bak`) y reinicia `google-cloud-ops-agent`.
+* **CI/CD (GitHub Actions):** Definido en `.github/workflows/deploy.yml` sobre la rama `main`:
+  1. **Job `test`:** Configura Node.js, genera el `.env` con `DATABASE_WRITE_URL`, instala dependencias con `npm ci`, compila `dist/` con `npm run build` y ejecuta `npm run test:all` (incluyendo pruebas con base de datos efímera).
+  2. **Job `deploy`:** Se ejecuta únicamente si `test` pasa (`needs: test`), conecta por SSH a la EC2, actualiza el código/contenedor y ejecuta `/usr/local/bin/update-ops-agent-compras.sh` mediante regla `NOPASSWD` en `/etc/sudoers.d/ops-agent-compras`.
 
-Actualmente :
 
-Se espera que `.env` contenga valores para:
+### Observabilidad en tiempo real (Google Cloud Logging)
 
-```
-PORT=port_for_server_to_run
-DB_READ_USER=your_user
-DB_WRITE_USER=your_user
-DB_DELETE_USER=your_user
-DB_HOST=localhost
-DATABASE=your_db_name
-PASSWORD_WRITE=your_user_password
-PASSWORD_READ= your_user_password
-PASSWORD_DELETE=your_user_password
-DB_PORT=number_for_db_port
-```
+![Logs de Nginx y contenedor Docker en Google Cloud Logging](./frontend/public/assets/logs_screenshot.png)
+
+## Estructura del proyecto
+
+```text
+├── src/                  # Módulos de aplicación y pruebas (*.test.ts)
+├── db/                   # Esquemas y configuración de Drizzle (writer.drizzle.ts)
+├── lib/                  # Utilidades y librerías compartidas
+├── middleware/           # Middlewares de la aplicación
+├── frontend/             # Recursos de interfaz
+├── scripts/              # Scripts de desarrollo, servidor y base de datos
+├── dist/                 # Salida compilada de TypeScript (ignorada en Git)
+├── Dockerfile            # Definición de imagen de contenedor
+├── compose.yml           # Orquestación de servicios con Docker Compose
+├── drizzle.config.ts     # Configuración de Drizzle Kit
+├── tsconfig.json         # Configuración base de TypeScript
+├── tsconfig.build.json   # Configuración para compilación a dist/
+└── package.json          # Dependencias y scripts npm

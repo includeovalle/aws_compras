@@ -15,8 +15,6 @@ export default async function getUserInfo(
 
     const publicInfo = await UserRepository.getUserById(id);
 
-    console.log("mente");
-    console.log(publicInfo);
     sendCachedJson(req, res, publicInfo, { maxAge: 30 });
 
     LoggerSingleton.logInfo({

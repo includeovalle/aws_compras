@@ -11,8 +11,6 @@ export default async function getByUserId(
   LoggerSingleton.log({ message: "Starting GET STORE BY USER ID" });
   try {
     const { id } = req.session?.user;
-    console.log("brow");
-    console.log(id);
     await Validation.isUser(id);
 
     const stores = await StoresRepository.getByUserId(id);
