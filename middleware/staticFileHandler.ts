@@ -1,7 +1,19 @@
 import { createReadStream, existsSync } from "node:fs";
 import path from "node:path";
 import { parse as parseUrl } from "node:url";
-import { projectRoot, getContentType } from "#utils";
+import { getContentType } from "#utils";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const isRunningTsDirectly = import.meta.url.endsWith(".ts");
+
+const projectRoot = process.env.PROJECT_ROOT
+  ? path.resolve(process.env.PROJECT_ROOT)
+  : isRunningTsDirectly
+    ? path.resolve(__dirname, "..")
+    : path.resolve(__dirname, "../..");
 
 export async function staticFileHandler(req, res, next) {
   const { pathname } = parseUrl(req.url);

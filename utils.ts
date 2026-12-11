@@ -1,6 +1,5 @@
 import { NotAuthenticated } from "#error";
 import { createHash } from "node:crypto";
-import { fileURLToPath } from "url";
 import crypto from "crypto";
 import path from "path";
 import { DBRead } from "#db";
@@ -11,14 +10,6 @@ import { eq, and } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
 
 type Usuario = InferSelectModel<typeof users>;
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Adjust this if your "root" is higher or elsewhere
-export const projectRoot = process.env.PROJECT_ROOT
-  ? path.resolve(process.env.PROJECT_ROOT)  // Docker: /app
-  : path.resolve(__dirname, "../")          // local: sube de dist/ a la raíz
 
 export function getContentType(filePath: string): string {
   const ext = path.extname(filePath);

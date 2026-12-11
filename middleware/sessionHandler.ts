@@ -62,5 +62,5 @@ export const sessionHandler = (
   }
 
   res.setHeader("Set-Cookie", cookiesToSet);
-  next(); // ❌ Neither access nor refresh token worked — user remains logged out
+  next();
 };
