@@ -35,7 +35,7 @@ Full-stack web application built with Node.js, TypeScript, PostgreSQL, and Drizz
 
 ### Real-Time Observability (Google Cloud Logging)
 
-![Nginx and Docker container logs in Google Cloud Logging](./docs/screenshots/logs-explorer.png)
+![Nginx and Docker container logs in Google Cloud Logging](./frontend/public/assets/logs_screenshot.png)
 
 ---
 
