@@ -44,8 +44,7 @@ jobs:
           DATABASE_WRITE_URL: postgresql://postgres:test_password@127.0.0.1:5432/test_db
         run: |
           printf 'DATABASE_WRITE_URL=%s\n' "$DATABASE_WRITE_URL" > .env
-          # Si usas migraciones o push de esquema antes de probar, descomenta la línea que aplique:
-          # npx drizzle-kit push --force
+          npx drizzle-kit push --force
           npm run test:all
 
   deploy:
