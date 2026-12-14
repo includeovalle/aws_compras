@@ -15,10 +15,11 @@ export default async function barcodeHandler(
 
     const sanitized = await structureBodyUrl(body);
 
+
     const structured = {
-      nombre: String(sanitized.item_name ?? ""),
+      nombre: String(sanitized.item_name ?? "").toLowerCase(),
       barcode: String(sanitized.barcode ?? ""),
-      tipo_presentacion: String(sanitized.tipo_presentacion ?? ""),
+      tipo_presentacion: String(sanitized.presentacion ?? ""),
     };
 
     const barcode = await ProductsRepository.barcode(structured);
