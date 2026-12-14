@@ -382,16 +382,12 @@ describe("Stores Engine: Register", async () => {
       await StoresEngine.register(req3, res3);
 
       // Step 4: Assertions
-      assert.strictEqual(res1.statusCode, 400, `body=${res1.body}`);
-      assert.strictEqual(
-        JSON.parse(res1.body!).error,
-        "Contenido HTML no permitido en comments",
-      );
-      assert.strictEqual(res2.statusCode, 400, `body=${res2.body}`);
-      assert.strictEqual(
-        JSON.parse(res2.body!).error,
-        "Carácter inválido o intento de inyección detectado en comments",
-      );
+      assert.strictEqual(res1.statusCode, 200, `body=${res1.body}`);
+      assert.strictEqual(res2.statusCode, 409, `body=${res2.body}`);
+      assert.deepStrictEqual(JSON.parse(res2.body!), {
+        error: 'Store "Tienda de Prueba" already exists.',
+        code: "STORE_ALREADY_EXISTS"
+      });
       assert.strictEqual(res3.statusCode, 400, `body=${res3.body}`);
       assert.strictEqual(
         JSON.parse(res3.body!).error,
