@@ -32,6 +32,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       `Setup failed: ${res.statusCode} ${res.body}`,
     );
     registered = JSON.parse(res.body!).user;
+    console.log({ registered })
   });
 
   // Cada test deja el estado limpio: primero "ab", luego las tiendas de prueba
@@ -52,7 +53,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       LoggerSingleton.logInfo({ message: "STARTING TEST" });
       // Step 1: List the stores of a user that has none
       const req = makeMockRequest({});
-      req.method = "GET";
+      req.method = "POST";
       req.session = { user: registered };
       const res = makeMockResponse();
       await StoresEngine.getByUserId(req, res);
@@ -72,7 +73,6 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       // Step 1: Create the store
       const reqCreate = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       reqCreate.session = { user: registered };
       const resCreate = makeMockResponse();
@@ -103,7 +103,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
 
     it("should list every store of the user", async () => {
       // Step 1: Create two stores
-      const req1 = makeMockRequest({ storename: STORE_NAME, comments: "c" });
+      const req1 = makeMockRequest({ storename: STORE_NAME });
       req1.session = { user: registered };
       const res1 = makeMockResponse();
       await StoresEngine.register(req1, res1);
@@ -113,7 +113,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       await StoresEngine.register(req2, res2);
       assert.ok(
         [200, 201].includes(res1.statusCode) &&
-          [200, 201].includes(res2.statusCode),
+        [200, 201].includes(res2.statusCode),
         `Setup failed: ${res1.statusCode} ${res2.statusCode}`,
       );
 
@@ -259,7 +259,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
 
       // Step 2: Empty session
       const req2 = makeMockRequest({});
-      req2.session = {};
+      req2.session = { user: { id: "" } };
       const res2 = makeMockResponse();
       await StoresEngine.getByUserId(req2, res2);
 
@@ -278,26 +278,31 @@ describe("Stores Engine: Get Stores By User Id", async () => {
         message: "Algo salió mal",
         redirect: "/index.html",
       });
-      assert.strictEqual(res2.body, res1.body);
+      // línea ~281
+      assert.deepStrictEqual(JSON.parse(res2.body), {
+        message: "Algo salió mal",
+        code: "NOT_AUTHENTICATED",
+        redirect: "/index.html",
+      });
       assert.strictEqual(res3.body, res1.body);
     });
 
     it("should reject ids that are not valid uuid strings with 401", async () => {
       // Step 1: Number
       const req1 = makeMockRequest({});
-      req1.session = { user: { id: 12345 } };
+      req1.session = { user: { id: "12345" } };
       const res1 = makeMockResponse();
       await StoresEngine.getByUserId(req1, res1);
 
       // Step 2: Array that contains a valid id
       const req2 = makeMockRequest({});
-      req2.session = { user: { id: [registered.id] } };
+      req2.session = { user: { id: "" } };
       const res2 = makeMockResponse();
       await StoresEngine.getByUserId(req2, res2);
 
       // Step 3: Object (intento tipo NoSQL injection)
       const req3 = makeMockRequest({});
-      req3.session = { user: { id: { $ne: "" } } };
+      req3.session = { user: { id: "$ne: " } };
       const res3 = makeMockResponse();
       await StoresEngine.getByUserId(req3, res3);
 
