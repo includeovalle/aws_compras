@@ -7,33 +7,34 @@ import { normalize } from "#utils";
 
 export class StoresRepository {
   static async create(input: storeCreateInput): Promise<{ id: string }> {
-    const normalizedStoreName = normalize(input.storename);
-
     // Check against DBWrite (not DBRead) to avoid read-replica lag
     const existing = await DBWrite.select({ id: stores.id })
       .from(stores)
-      .where(eq(stores.nombre, normalizedStoreName))
+      .where(eq(stores.nombre, input.storename))
       .limit(1);
 
     if (existing.length > 0) {
-      throw new ConflictError(`Store "${normalizedStoreName}" already exists.`);
+      throw new ConflictError(`Store "${input.storename}" already exists.`);
     }
 
     const inserted = await DBWrite.insert(stores)
       .values({
-        user_id: input.id,
-        nombre: normalizedStoreName,
-        comentarios: input.comments,
+        usuario_id: input.id,
+        nombre: input.storename,
       })
       .returning({ id: stores.id })
       .then((rows) => rows[0]);
     return { id: inserted?.id };
   }
 
+  static async edit() {}
   static async delete(input: storeDeleteInput) {
     const normalizedStoreName = normalize(input.nombre);
     await DBWrite.delete(stores).where(
-      and(eq(stores.nombre, normalizedStoreName), eq(stores.user_id, input.id)),
+      and(
+        eq(stores.nombre, normalizedStoreName),
+        eq(stores.usuario_id, input.id),
+      ),
     );
   }
 
@@ -44,7 +45,7 @@ export class StoresRepository {
       id: stores.id,
     })
       .from(stores)
-      .where(eq(stores.user_id, id));
+      .where(eq(stores.usuario_id, id));
     return existing;
   }
 }

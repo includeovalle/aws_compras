@@ -19,7 +19,6 @@ export default async function registerHandler(
     const structuredData = {
       id,
       storename: sanitizedBody.storename,
-      comments: sanitizedBody.comments,
     };
 
     Validation.nombre(structuredData.storename);

@@ -54,7 +54,6 @@ describe("Stores Engine: Register", async () => {
       // Step 1: Register
       const req = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req.session = { user: registered };
       const res = makeMockResponse();
@@ -89,7 +88,6 @@ describe("Stores Engine: Register", async () => {
       // Step 2: Carlos registers the store, but the body carries the id of "ab"
       const req1 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
         id: second.id,
       });
       req1.session = { user: registered };
@@ -106,7 +104,6 @@ describe("Stores Engine: Register", async () => {
       // Step 4: The store still exists, so registering the same name is a conflict
       const req2 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req2.session = { user: registered };
       const res2 = makeMockResponse();
@@ -116,7 +113,6 @@ describe("Stores Engine: Register", async () => {
       await StoresRepository.delete({ nombre: STORE_NAME, id: registered.id });
       const req3 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req3.session = { user: registered };
       const res3 = makeMockResponse();
@@ -141,7 +137,6 @@ describe("Stores Engine: Register", async () => {
       // Step 1: Register first store (Success)
       const req1 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req1.session = { user: registered };
       const res1 = makeMockResponse();
@@ -157,7 +152,6 @@ describe("Stores Engine: Register", async () => {
       });
       const req2 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Otra descripción",
       });
       req2.session = { user: registered };
       const res2 = makeMockResponse();
@@ -193,7 +187,6 @@ describe("Stores Engine: Register", async () => {
       // Step 2: Carlos registers the store
       const req1 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req1.session = { user: registered };
       const res1 = makeMockResponse();
@@ -202,7 +195,6 @@ describe("Stores Engine: Register", async () => {
       // Step 3: "ab" tries the same storename
       const req2 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "Tienda de pruebas",
       });
       req2.session = { user: second };
       const res2 = makeMockResponse();
@@ -229,11 +221,11 @@ describe("Stores Engine: Register", async () => {
       const res2 = makeMockResponse();
       const res3 = makeMockResponse();
       const res4 = makeMockResponse();
-      const req0 = makeMockRequest({ storename: STORE_NAME, comments: "c0" });
-      const req1 = makeMockRequest({ storename: STORE_NAME, comments: "c1" });
-      const req2 = makeMockRequest({ storename: STORE_NAME, comments: "c2" });
-      const req3 = makeMockRequest({ storename: STORE_NAME, comments: "c3" });
-      const req4 = makeMockRequest({ storename: STORE_NAME, comments: "c4" });
+      const req0 = makeMockRequest({ storename: STORE_NAME });
+      const req1 = makeMockRequest({ storename: STORE_NAME });
+      const req2 = makeMockRequest({ storename: STORE_NAME });
+      const req3 = makeMockRequest({ storename: STORE_NAME });
+      const req4 = makeMockRequest({ storename: STORE_NAME });
       req0.session = { user: registered };
       req1.session = { user: registered };
       req2.session = { user: registered };
@@ -259,25 +251,25 @@ describe("Stores Engine: Register", async () => {
   describe("Validación de entrada", async () => {
     it("should reject a missing or blank storename without leaking DB errors", async () => {
       // Step 1: Missing storename
-      const req1 = makeMockRequest({ comments: "Tienda de pruebas" });
+      const req1 = makeMockRequest({});
       req1.session = { user: registered };
       const res1 = makeMockResponse();
       await StoresEngine.register(req1, res1);
 
       // Step 2: Empty storename
-      const req2 = makeMockRequest({ storename: "", comments: "c" });
+      const req2 = makeMockRequest({ storename: "" });
       req2.session = { user: registered };
       const res2 = makeMockResponse();
       await StoresEngine.register(req2, res2);
 
       // Step 3: Only spaces (structureBodyUrl lo recorta y descarta el campo)
-      const req3 = makeMockRequest({ storename: "   ", comments: "c" });
+      const req3 = makeMockRequest({ storename: "   " });
       req3.session = { user: registered };
       const res3 = makeMockResponse();
       await StoresEngine.register(req3, res3);
 
       // Step 4: Array (structureBodyUrl descarta todo lo que no sea string o number)
-      const req4 = makeMockRequest({ storename: [STORE_NAME], comments: "c" });
+      const req4 = makeMockRequest({ storename: [STORE_NAME] });
       req4.session = { user: registered };
       const res4 = makeMockResponse();
       await StoresEngine.register(req4, res4);
@@ -313,13 +305,13 @@ describe("Stores Engine: Register", async () => {
 
     it("should reject unsafe storename: control chars, SQL comments, HTML and over 50.000 chars", async () => {
       // Step 1: Control character
-      const req1 = makeMockRequest({ storename: "a\u0000b", comments: "c" });
+      const req1 = makeMockRequest({ storename: "a\u0000b" });
       req1.session = { user: registered };
       const res1 = makeMockResponse();
       await StoresEngine.register(req1, res1);
 
       // Step 2: SQL comment
-      const req2 = makeMockRequest({ storename: "Tienda--X", comments: "c" });
+      const req2 = makeMockRequest({ storename: "Tienda--X" });
       req2.session = { user: registered };
       const res2 = makeMockResponse();
       await StoresEngine.register(req2, res2);
@@ -327,7 +319,6 @@ describe("Stores Engine: Register", async () => {
       // Step 3: HTML
       const req3 = makeMockRequest({
         storename: "<b>Tienda</b>",
-        comments: "c",
       });
       req3.session = { user: registered };
       const res3 = makeMockResponse();
@@ -336,7 +327,6 @@ describe("Stores Engine: Register", async () => {
       // Step 4: Length
       const req4 = makeMockRequest({
         storename: "x".repeat(50_001),
-        comments: "c",
       });
       req4.session = { user: registered };
       const res4 = makeMockResponse();
@@ -369,7 +359,6 @@ describe("Stores Engine: Register", async () => {
       // Step 1: HTML in comments
       const req1 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "<b>hola</b>",
       });
       req1.session = { user: registered };
       const res1 = makeMockResponse();
@@ -378,7 +367,6 @@ describe("Stores Engine: Register", async () => {
       // Step 2: Legitimate text with "--" (se rechaza igual que un intento de inyección)
       const req2 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "centro -- sucursal 2",
       });
       req2.session = { user: registered };
       const res2 = makeMockResponse();
@@ -387,7 +375,6 @@ describe("Stores Engine: Register", async () => {
       // Step 3: HTML in an extra field the handler ignores
       const req3 = makeMockRequest({
         storename: STORE_NAME,
-        comments: "c",
         x: "a<b>c",
       });
       req3.session = { user: registered };
@@ -415,7 +402,7 @@ describe("Stores Engine: Register", async () => {
     it("should not leak DB errors when the storename exceeds the column size", async () => {
       // Pasa sanitize (que solo corta en 50.000), así que puede llegar al INSERT
       const longName = "x".repeat(50_000);
-      const req = makeMockRequest({ storename: longName, comments: "c" });
+      const req = makeMockRequest({ storename: longName });
       req.session = { user: registered };
       const res = makeMockResponse();
       await StoresEngine.register(req, res);
@@ -476,18 +463,18 @@ describe("Stores Engine: Register", async () => {
       // Step 1: No session at all
       const res1 = makeMockResponse();
       await StoresEngine.register(
-        makeMockRequest({ storename: STORE_NAME, comments: "c" }),
+        makeMockRequest({ storename: STORE_NAME }),
         res1,
       );
 
       // Step 2: Empty session
-      const req2 = makeMockRequest({ storename: STORE_NAME, comments: "c" });
+      const req2 = makeMockRequest({ storename: STORE_NAME });
       req2.session = { user: { id: "" } };
       const res2 = makeMockResponse();
       await StoresEngine.register(req2, res2);
 
       // Step 3: Session with a null user
-      const req3 = makeMockRequest({ storename: STORE_NAME, comments: "c" });
+      const req3 = makeMockRequest({ storename: STORE_NAME });
       req3.session = { user: null };
       const res3 = makeMockResponse();
       await StoresEngine.register(req3, res3);
@@ -507,7 +494,7 @@ describe("Stores Engine: Register", async () => {
     it("should reject a session whose user does not exist or was deleted", async () => {
       // Step 1: Well-formed uuid that nobody owns
       const zero = "00000000-0000-0000-0000-000000000000";
-      const req1 = makeMockRequest({ storename: STORE_NAME, comments: "c" });
+      const req1 = makeMockRequest({ storename: STORE_NAME });
       req1.session = { user: { id: zero } };
       const res1 = makeMockResponse();
       await StoresEngine.register(req1, res1);
@@ -527,7 +514,7 @@ describe("Stores Engine: Register", async () => {
       );
       const second = JSON.parse(resUser.body!).user;
       await cleanupUser("ab");
-      const req2 = makeMockRequest({ storename: STORE_NAME, comments: "c" });
+      const req2 = makeMockRequest({ storename: STORE_NAME });
       req2.session = { user: second };
       const res2 = makeMockResponse();
       await StoresEngine.register(req2, res2);
