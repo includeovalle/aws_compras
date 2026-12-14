@@ -8,9 +8,11 @@ import { normalize } from "#utils";
 export class StoresRepository {
   static async create(input: storeCreateInput): Promise<{ id: string }> {
     // Check against DBWrite (not DBRead) to avoid read-replica lag
+    const normalizedStoreName = normalize(input?.storename);
+
     const existing = await DBWrite.select({ id: stores.id })
       .from(stores)
-      .where(eq(stores.nombre, input.storename))
+      .where(eq(stores.nombre, normalizedStoreName))
       .limit(1);
 
     if (existing.length > 0) {
@@ -20,16 +22,22 @@ export class StoresRepository {
     const inserted = await DBWrite.insert(stores)
       .values({
         usuario_id: input.id,
-        nombre: input.storename,
+        nombre: normalizedStoreName,
       })
       .returning({ id: stores.id })
       .then((rows) => rows[0]);
     return { id: inserted?.id };
   }
 
-  static async edit() {}
+  static async edit(input) { }
+
   static async delete(input: storeDeleteInput) {
-    const normalizedStoreName = normalize(input.nombre);
+    const normalizedStoreName = normalize(input?.nombre);
+    if (!normalizedStoreName || !input?.id) {
+      throw new Error(
+        `StoresRepository.delete: invalid input ${JSON.stringify(input)}`,
+      );
+    }
     await DBWrite.delete(stores).where(
       and(
         eq(stores.nombre, normalizedStoreName),
