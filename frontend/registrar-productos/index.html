@@ -34,7 +34,7 @@
           <h2 class="h1__title space-y body-font">Comencemos registrando:</h2>
 
           <details>
-            <summary>Una tienda</summary>
+            <summary class="pointer">Una tienda</summary>
 
             <form
               class="flex flex-col default-gap defalut-padding-inset bgc-primary default-padding-inset space-y default-border-radius"
@@ -47,17 +47,6 @@
                   type="text"
                   id="storename"
                   name="storename"
-                />
-              </label>
-
-              <label class="flex flex-col default-gap" for="comments">
-                <span>Comentarios: </span>
-                <input
-                  class="default-border-radius space-y default-padding-inset border-bottom-solid"
-                  required
-                  type="text"
-                  id="comments"
-                  name="comments"
                 />
               </label>
 
@@ -77,7 +66,7 @@
           </details>
 
           <details class="space-y">
-            <summary>Barcode de un producto</summary>
+            <summary class="pointer">Barcode de un producto</summary>
 
             <form
               class="flex-col default-gap wide-inset-padding form--registro body-font space-y"
@@ -174,10 +163,10 @@
           </details>
 
           <details class="space-y">
-            <summary>Un producto</summary>
+            <summary class="pointer">Un producto</summary>
             <section class="flex-col space-y align-center">
               <form
-                class="flex-col default-gap wide-inset-padding form--registro body-font"
+                class="flex-col default-gap wide-inset-padding form--registro body-font space-y"
               >
                 <auto-fill
                   event="api-return"
@@ -187,6 +176,7 @@
                 <label class="flex flex-col default-gap" for="item_name">
                   <span class="color-primary"> Nombre: </span>
                   <input
+                    class="default-padding-inset border-bottom-solid"
                     required
                     name="item_name"
                     type="text"
@@ -203,6 +193,7 @@
                     emit="api-return"
                   >
                     <input
+                      class="default-padding-inset border-bottom-solid"
                       name="barcode"
                       type="text"
                       id="barcode"
@@ -221,7 +212,6 @@
                   <label class="default-padding-inset color-primary-variant">
                     <span class="w-50"> Individual </span>
                     <input
-                      required
                       name="presentacion"
                       type="radio"
                       id="presentacion"
@@ -231,7 +221,6 @@
                   <label class="default-padding-inset color-primary-variant">
                     <span class="w-50"> Par </span>
                     <input
-                      required
                       name="presentacion"
                       type="radio"
                       value="par"
@@ -241,7 +230,6 @@
                   <label class="default-padding-inset color-primary-variant">
                     <span class="w-50"> Tres-pack </span>
                     <input
-                      required
                       name="presentacion"
                       type="radio"
                       value="tri-pack"
@@ -251,10 +239,19 @@
                   <label class="default-padding-inset color-primary-variant">
                     <span class="w-50"> Cuatro-pack </span>
                     <input
-                      required
                       name="presentacion"
                       type="radio"
                       value="cuatri-pack"
+                      id="presentacion"
+                  /></label>
+
+                  <label class="default-padding-inset color-primary-variant">
+                    <span class="w-50">Cantidad en mililitros</span>
+                    <input
+                      class="w-50 default-padding-inset"
+                      name="presentacion"
+                      type="number"
+                      placeholder="cuatri-pack"
                       id="presentacion"
                   /></label>
                 </fieldset>
@@ -263,6 +260,7 @@
                   <span class="color-primary"> Cantidad: </span>
                   <input
                     required
+                    class="default-padding-inset border-bottom-solid"
                     name="amount"
                     autocomplete="on"
                     id="amount"
@@ -271,13 +269,20 @@
                 </label>
                 <label class="flex flex-col default-gap" for="price">
                   <span class="color-primary"> Precio: </span>
-                  <input required name="price" id="price" type="text" />
+                  <input
+                    class="default-padding-inset border-bottom-solid"
+                    required
+                    name="price"
+                    id="price"
+                    type="text"
+                  />
                 </label>
                 <label class="flex flex-col default-gap" for="place">
                   <span class="color-primary"> Lugar de la compra: </span>
                   <select-options endpoint="/api/get-tiendas">
                     <select
                       id="place"
+                      class="default-padding-inset border-bottom-solid"
                       name="place"
                       required
                       class="default-padding-inset"
@@ -290,7 +295,7 @@
                 <label class="flex flex-col default-gap" for="date">
                   <span class="color-primary"> Fecha: </span>
                   <input
-                    class="default-border-radius default-padding-inset border-bottom-solid"
+                    class="default-padding-inset border-bottom-solid"
                     name="date"
                     id="date"
                     required
