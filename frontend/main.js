@@ -7,6 +7,7 @@ import {
   InjectorGenerator,
   InputToParams,
   InteractiveList,
+  LoadingSpinner,
   LogoutButton,
   PostListener,
   BarcodePost,
@@ -27,6 +28,7 @@ export const commonComponents = () => {
   new LogoutButton();
   new ProxyStore();
   new RowOpenDialog();
+  new LoadingSpinner();
 };
 
 export const inputComponents = () => {
