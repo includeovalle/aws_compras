@@ -6,112 +6,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="../public/favicon.ico" />
     <link href="../styles/index.css" rel="stylesheet" />
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/loadSpinner/index.js"
-      defer
-    ></script>
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/proxyStore/index.js"
-    ></script>
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/asyncTable/index.js"
-      defer
-    ></script>
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/asyncIf/index.js"
-      defer
-    ></script>
-
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/asyncTag/index.js"
-      defer
-    ></script>
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/rowOpenDialog/index.js"
-      defer
-    ></script>
-    <script
-      type="module"
-      src="https://carlosraul.am/cdn/asyncButton/index.js"
-    ></script>
 
     <script type="module" src="./index.js"></script>
   </head>
 
   <body>
-    <loading-component loadingtime="700">
+    <loading-spinner class="start-loading" delay="700">
       <proxy-store
-        endpoints='["/api/user", "/api/teams", "/api/teams/all",  "/api/teams/pending"]'
+        endpoints='["/api/user/public", "/api/teams", "/api/teams/all",  "/api/teams/pending"]'
         objectname="localStore"
       ></proxy-store>
 
       <post-listener
         endpoints='["/api/teams/control", "/api/teams/leave", "/api/teams/invite", "/api/teams/share", "/api/teams", "/api/teams/delete", "/logout", "/api/teams/edit"]'
       ></post-listener>
-      <header>
-        <ul>
-          <li>
-            <figure class="body-font cta__image">
-              <a href="/equipos"
-                ><img src="/assets/icons/equipos.svg" alt="" />
-                <figcaption>Equipos</figcaption>
-              </a>
-            </figure>
-          </li>
-          <li>
-            <figure class="body-font cta__image">
-              <a href="/"
-                ><img src="/assets/icons/registrar.svg" alt="" />
-                <figcaption>Registrar</figcaption>
-              </a>
-            </figure>
-          </li>
-          <li>
-            <figure class="body-font cta__image">
-              <a href="/analizar"
-                ><img src="/assets/icons/analizar.svg" alt="" />
-                <figcaption>Analizar</figcaption>
-              </a>
-            </figure>
-          </li>
 
-          <li>
-            <button
-              success="Esperamos vuelvas pronto"
-              endpoint="/logout"
-              class="body-font cta__image"
-              href="/"
-            >
-              <figure>
-                <img src="/assets/icons/salir.svg" alt="" />
-                <figcaption>Salir</figcaption>
-              </figure>
-            </button>
-          </li>
-        </ul>
-      </header>
-      <main>
+      <!--INJECT:header-->
+
+      <main class="content">
         <br />
         <br />
 
-        <h1 class="h1__title title-font">
-          Hola
-          <async-tag
-            endpoint="/api/user"
-            searchAttribute="user"
-            storedData="localStore"
-          >
-            <strong slot="tag">user name</strong> </async-tag
-          >&nbsp;revisa 🔎
+        <h1 class="h1__title default-gap space-y title-font flex">
+          <span>Hola:</span>
+          <!--INJECT:user_tag-->
         </h1>
-
-        <br />
 
         <details class="teams__details" name="equipos">
           <summary>Tus invitaciones a equipos:</summary>
@@ -450,13 +369,7 @@
         </dialog>
       </async-if>
 
-      <async-if
-        endpoint="/api/teams"
-        storedData="localStore"
-        searchAttribute="teams"
-      >
         <dialog
-          slot="default"
           data-create-team
           class="teams__dialog wide-inset-padding"
         >
@@ -482,7 +395,6 @@
             </button>
           </form>
         </dialog>
-      </async-if>
 
       <!-- Dialog Modal for INVITING NEW USERS INTO TEAM -->
       <async-if
@@ -541,6 +453,6 @@
           >
         </footer>
       </async-if>
-    </loading-component>
+    </loading-spinner>
   </body>
 </html>

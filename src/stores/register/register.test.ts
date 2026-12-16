@@ -386,7 +386,7 @@ describe("Stores Engine: Register", async () => {
       assert.strictEqual(res2.statusCode, 409, `body=${res2.body}`);
       assert.deepStrictEqual(JSON.parse(res2.body!), {
         error: 'Store "Tienda de Prueba" already exists.',
-        code: "STORE_ALREADY_EXISTS"
+        code: "STORE_ALREADY_EXISTS",
       });
       assert.strictEqual(res3.statusCode, 400, `body=${res3.body}`);
       assert.strictEqual(

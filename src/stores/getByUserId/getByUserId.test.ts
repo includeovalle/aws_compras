@@ -32,7 +32,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       `Setup failed: ${res.statusCode} ${res.body}`,
     );
     registered = JSON.parse(res.body!).user;
-    console.log({ registered })
+    console.log({ registered });
   });
 
   // Cada test deja el estado limpio: primero "ab", luego las tiendas de prueba
@@ -113,7 +113,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
       await StoresEngine.register(req2, res2);
       assert.ok(
         [200, 201].includes(res1.statusCode) &&
-        [200, 201].includes(res2.statusCode),
+          [200, 201].includes(res2.statusCode),
         `Setup failed: ${res1.statusCode} ${res2.statusCode}`,
       );
 

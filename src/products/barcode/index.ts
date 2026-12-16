@@ -15,7 +15,6 @@ export default async function barcodeHandler(
 
     const sanitized = await structureBodyUrl(body);
 
-
     const structured = {
       nombre: String(sanitized.item_name ?? "").toLowerCase(),
       barcode: String(sanitized.barcode ?? ""),
