@@ -1,1 +1,3 @@
-console.log("alo teams");
+import { commonComponents, inputComponents } from "/main.js";
+inputComponents();
+commonComponents();
