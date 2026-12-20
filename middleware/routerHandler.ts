@@ -1,6 +1,6 @@
 import { ServerResponse } from "node:http";
 import type { RequestWithBody } from "#middleware";
-import { UserEngine, ProductsEngine, StoresEngine } from "#src";
+import { UserEngine, ProductsEngine, StoresEngine, TeamsEngine } from "#src";
 
 export async function apiHandler(
   req: RequestWithBody,
@@ -16,6 +16,8 @@ export async function apiHandler(
   req.url = "/" + queryString;
 
   switch (pathname) {
+    case "/api/teams/register":
+      return TeamsEngine.registerTeam(req, res);
     case "/api/get-item-by-barcode":
       return ProductsEngine.getItemByBarcode(req, res);
 
