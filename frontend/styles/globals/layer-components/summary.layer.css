@@ -3,7 +3,6 @@
 }
 
 .teams__details summary {
-  font-size: 2em;
   min-width: 30%;
   font-weight: bold;
   padding: var(--default-padding-inset);

@@ -27,7 +27,7 @@
         <br />
         <br />
 
-        <h1 class="h1__title default-gap space-y title-font flex">
+      <h1 class="h1__title">
           <span>Hola:</span>
           <!--INJECT:user_tag-->
         </h1>
@@ -369,32 +369,29 @@
         </dialog>
       </async-if>
 
-        <dialog
-          data-create-team
-          class="teams__dialog wide-inset-padding"
-        >
-          <button class="close" data-modal-create-close>
-            ❌ <br />
-            Cerrar
+      <dialog data-create-team class="teams__dialog wide-inset-padding">
+        <button class="close" data-modal-create-close>
+          ❌ <br />
+          Cerrar
+        </button>
+        <form class="flex-col">
+          <label for="name">
+            Nombre de tu equipo:
+            <input type="text" autofocus id="name" name="name" />
+          </label>
+          <button
+            slot="default"
+            class="cta"
+            href="/equipos"
+            endpoint="/api/teams"
+            success=" Guardando Información ✅"
+            ids='["name"]'
+            error="No se pudo registrar ❌"
+          >
+            Crear EQUIPO
           </button>
-          <form class="flex-col">
-            <label for="name">
-              Nombre de tu equipo:
-              <input type="text" id="name" name="name" />
-            </label>
-            <button
-              slot="default"
-              class="cta"
-              href="/equipos"
-              endpoint="/api/teams"
-              success=" Guardando Información ✅"
-              ids='["name"]'
-              error="No se pudo registrar ❌"
-            >
-              Crear EQUIPO
-            </button>
-          </form>
-        </dialog>
+        </form>
+      </dialog>
 
       <!-- Dialog Modal for INVITING NEW USERS INTO TEAM -->
       <async-if
