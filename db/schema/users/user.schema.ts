@@ -1,13 +1,4 @@
-import {
-  pgTable,
-  uuid,
-  varchar,
-  boolean,
-  integer,
-  pgEnum,
-  timestamp,
-} from "drizzle-orm/pg-core";
-import type { InferInsertModel } from "drizzle-orm";
+import { pgTable, uuid, varchar, pgEnum, timestamp } from "drizzle-orm/pg-core";
 import { USER_VALUES } from "../../user.constants.ts";
 export const userRoleEnum = pgEnum("user_role", USER_VALUES);
 
