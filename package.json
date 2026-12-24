@@ -50,6 +50,7 @@
     "db:push": "npx drizzle-kit push --config=db/writer.drizzle.ts",
     "test": "node --env-file=.env --experimental-strip-types ",
     "test:all": "node --env-file=.env --experimental-strip-types --test --test-concurrency=1 \"src/**/*.test.ts\"",
+    "db:views": "node --env-file=.env --experimental-strip-types scripts/viewsBuilder.ts",
     "db:up": "bash scripts/DBrenewal.sh"
   },
   "keywords": [],

@@ -17,7 +17,6 @@ npm run db:push
 echo "Done"
 
 
-# echo "Generating views and granting permisions"
-# npm run db:views
-# echo "Done"
-#
+echo "Generating views and granting permisions"
+npm run db:views
+echo "Done"
