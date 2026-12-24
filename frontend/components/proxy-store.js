@@ -1,22 +1,32 @@
 /*
-  Lun 26 may 2025 23:10:34 CST
-  Vie 06 jun 2025 18:38:26 CST
-  Dom 12 oct 2025 — refactor: sin sessionStorage, solo memoria + eventos
-
-  * @params:
-  *   endpoints:  Arreglo con los endpoints que va a traer el componente
-  *   objectName: Nombre del proxy donde se almacenará la información
-  *
-  * API pública (todo desde window.__proxyStores[objectName]):
-  *   store[endpoint]                  // lectura directa
-  *   store.get(endpoint)              // helper explícito
-  *   store.subscribe(endpoint, cb)    // devuelve unsubscribe
-  */
+ * Lun 26 may 2025 23:10:34 CST
+ * Vie 06 jun 2025 18:38:26 CST
+ * Dom 12 oct 2025 — refactor: sin sessionStorage, solo memoria + eventos
+ * Mié 23 dic 2026 — fix: respuestas vacías / null, peticiones duplicadas y errores
+ *
+ * @params:
+ *   endpoints:  Arreglo con los endpoints que va a traer el componente
+ *   objectName: Nombre del proxy donde se almacenará la información
+ *
+ * API pública (todo desde window.__proxyStores[objectName]):
+ *   store[endpoint]                  // lectura directa
+ *   store.get(endpoint)              // helper explícito
+ *   store.subscribe(endpoint, cb)    // devuelve unsubscribe
+ *
+ *   store.status(endpoint)           // "pending" | "ok" | "empty" | "error"
+ *
+ * Eventos globales en window:
+ *   "proxy-store:update"  detail: { storeName, key, value, status }
+ *   "proxy-store:error"   detail: { storeName, key, error }
+ */
 
 window.__proxyStores = window.__proxyStores || {};
 
 // Estado interno de cada store (rawData sin pasar por el Proxy).
 const rawStores = new Map(); // objectName -> rawData
+
+// Peticiones en curso, para no repetirlas.
+const pending = new Set(); // "objectName|endpoint"
 
 export default class ProxyStore extends HTMLElement {
   constructor() {
@@ -43,14 +53,13 @@ export default class ProxyStore extends HTMLElement {
     const endpointsAttr = this.getAttribute("endpoints");
     if (endpointsAttr) {
       this.handleEndpointsChange(endpointsAttr);
-      this.removeAttribute("endpoints");
     }
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
 
-    if (name === "objectname") {
+    if (name === "objectname" && newValue) {
       this.objectName = newValue;
       this.initProxyStore();
     }
@@ -59,7 +68,6 @@ export default class ProxyStore extends HTMLElement {
 
     if (name === "endpoints" && this.isProxyInitialized) {
       this.handleEndpointsChange(newValue);
-      this.removeAttribute("endpoints");
     }
   }
 
@@ -72,14 +80,30 @@ export default class ProxyStore extends HTMLElement {
       return;
     }
 
-    const rawData = rawStores.get(this.objectName) || {};
-    rawStores.set(this.objectName, rawData);
-
-    const self = this;
+    const storeName = this.objectName;
+    const rawData = rawStores.get(storeName) || {};
+    rawStores.set(storeName, rawData);
 
     // --- Suscripciones en memoria (no en el DOM) ---
     // Map<key, Set<callback>>
     const subscribers = new Map();
+
+    const errors = new Map(); // key -> último error
+
+    const status = (key) => {
+      if (errors.has(key)) return "error";
+      if (!(key in rawData)) return "pending";
+      return rawData[key] === null ? "empty" : "ok";
+    };
+
+    const fail = (key, error) => {
+      errors.set(key, error);
+      window.dispatchEvent(
+        new CustomEvent("proxy-store:error", {
+          detail: { storeName, key, error },
+        }),
+      );
+    };
 
     const notify = (key, value) => {
       // 1. Suscriptores locales de este store
@@ -97,7 +121,7 @@ export default class ProxyStore extends HTMLElement {
       // 2. Evento global (por si alguien más lo escucha)
       window.dispatchEvent(
         new CustomEvent("proxy-store:update", {
-          detail: { storeName: self.objectName, key, value },
+          detail: { storeName, key, value, status: status(key) },
         }),
       );
     };
@@ -107,6 +131,10 @@ export default class ProxyStore extends HTMLElement {
         // Propiedades internas / métodos de la API
         if (prop === "__raw") return target;
         if (prop === "__subscribers") return subscribers;
+
+        if (prop === "status") return status;
+        if (prop === "fail") return fail;
+        if (prop === "clearError") return (key) => errors.delete(key);
 
         if (prop === "get") {
           return (key) => (key in target ? target[key] : null);
@@ -136,14 +164,41 @@ export default class ProxyStore extends HTMLElement {
 
       set: (target, prop, value) => {
         target[prop] = value;
+        errors.delete(prop);
         notify(prop, value);
         return true;
       },
     });
 
-    window.__proxyStores[this.objectName] = proxyInstance;
+    window.__proxyStores[storeName] = proxyInstance;
     this.proxy = proxyInstance;
     this.isProxyInitialized = true;
+  }
+
+  /**
+   * Escucha los eventos de un endpoint. Si ya había respuesta (o error)
+   * antes de llamar, avisa de inmediato. Devuelve la función para dejar de oír.
+   */
+  static watch(storeName, key, { onData, onError }) {
+    const listener = (event) => {
+      const detail = event.detail;
+      if (detail.storeName !== storeName || detail.key !== key) return;
+      if (event.type === "proxy-store:error") onError(detail.error);
+      else onData(detail.value);
+    };
+
+    window.addEventListener("proxy-store:update", listener);
+    window.addEventListener("proxy-store:error", listener);
+
+    const store = window.__proxyStores[storeName];
+    const current = store?.status(key);
+    if (current === "ok" || current === "empty") onData(store[key]);
+    else if (current === "error") onError();
+
+    return () => {
+      window.removeEventListener("proxy-store:update", listener);
+      window.removeEventListener("proxy-store:error", listener);
+    };
   }
 
   /**
@@ -161,27 +216,39 @@ export default class ProxyStore extends HTMLElement {
   fetchAndStoreEndpoints(endpointArray) {
     if (!Array.isArray(endpointArray) || !this.isProxyInitialized) return;
 
+    const proxy = this.proxy;
+    const storeName = this.objectName;
+
     endpointArray.forEach((endpoint) => {
       if (!endpoint || typeof endpoint !== "string") return;
 
-      if (this.proxy[endpoint] !== null && this.proxy[endpoint] !== undefined) {
+      // "in" distingue "nunca se cargó" de "se cargó y vino vacío"
+      if (endpoint in proxy) {
         console.log(
           `[ProxyStore] "${endpoint}" ya está en memoria, se omite fetch.`,
         );
         return;
       }
 
+      const requestId = `${storeName}|${endpoint}`;
+      if (pending.has(requestId)) return;
+      pending.add(requestId);
+      proxy.clearError(endpoint); // reintento: vuelve a "pending"
+
       fetch(endpoint)
-        .then((res) => {
+        .then(async (res) => {
           if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
-          return res.json();
+          const text = await res.text(); // no falla con cuerpo vacío
+          return text.trim() ? JSON.parse(text) : null;
         })
         .then((data) => {
-          this.proxy[endpoint] = data;
+          proxy[endpoint] = data; // notifica también cuando es null
         })
         .catch((err) => {
           console.error(`[ProxyStore] Error en fetch para "${endpoint}":`, err);
-        });
+          proxy.fail(endpoint, err);
+        })
+        .finally(() => pending.delete(requestId));
     });
   }
 
