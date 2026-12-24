@@ -2,7 +2,7 @@ import { StoresRepository } from "../utils.ts";
 import type { RequestWithBody } from "#middleware";
 import { ServerResponse } from "http";
 import { LoggerSingleton } from "#singleton";
-import { Validation, sendCachedJson } from "#utils";
+import { Validation, sendCachedJson, getUserId } from "#utils";
 
 export default async function getByUserId(
   req: RequestWithBody,
@@ -10,7 +10,7 @@ export default async function getByUserId(
 ) {
   LoggerSingleton.log({ message: "Starting GET STORE BY USER ID" });
   try {
-    const { id } = req.session?.user;
+    const id = getUserId(req);
     await Validation.isUser(id);
 
     const stores = await StoresRepository.getByUserId(id);

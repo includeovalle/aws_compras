@@ -2,7 +2,12 @@ import { ProductsRepository } from "../utils.ts";
 import type { RequestWithBody } from "#middleware";
 import { ServerResponse } from "http";
 import { LoggerSingleton } from "#singleton";
-import { Validation, sendCachedJson, structureBodyUrl } from "#utils";
+import {
+  Validation,
+  structureBodyUrl,
+  sendCachedJson,
+  getUserId,
+} from "#utils";
 
 export default async function getItemByBarcode(
   req: RequestWithBody,
@@ -10,7 +15,7 @@ export default async function getItemByBarcode(
 ) {
   LoggerSingleton.log({ message: "Starting GET ITEM BY BARCODE" });
   try {
-    const { id } = req.session?.user;
+    const id = getUserId(req);
     await Validation.isUser(id);
 
     const sanitized = await structureBodyUrl(req.body);

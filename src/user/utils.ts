@@ -14,7 +14,7 @@ import { Validation } from "#utils";
 export class UserRepository {
   static async getUserById(
     input: string,
-  ): Promise<{ nombre: string; role: string; id: string }> {
+  ): Promise<{ nombre: string; role: string | null; id: string }> {
     const usuario = await DBRead.select()
       .from(users)
       .where(eq(users.id, input))
@@ -34,7 +34,7 @@ export class UserRepository {
   static async login({ nombre, password }: UsuarioRegisterInput): Promise<{
     id: string;
     nombre: string;
-    role: string;
+    role: string | null;
   }> {
     Validation.nombre(nombre);
     Validation.password(password);
@@ -60,7 +60,7 @@ export class UserRepository {
   static async create(input: UsuarioRegisterInput): Promise<{
     id: string;
     nombre: string;
-    role: string;
+    role: string | null;
   }> {
     /* validations*/
     Validation.nombre(input.nombre);

@@ -279,6 +279,7 @@ describe("Stores Engine: Get Stores By User Id", async () => {
         redirect: "/index.html",
       });
       // línea ~281
+      assert.ok(res2.body, "res2 no tiene body");
       assert.deepStrictEqual(JSON.parse(res2.body), {
         message: "Algo salió mal",
         code: "NOT_AUTHENTICATED",

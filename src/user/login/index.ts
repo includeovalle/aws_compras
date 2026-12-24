@@ -10,7 +10,7 @@ export default async function loginHandler(
 ) {
   LoggerSingleton.log({ message: "Starting LOGIN USER" });
   try {
-    const { username, password } = req.body;
+    const { username, password } = req.body!;
     const userData = { nombre: username, password };
     const user = await UserRepository.login(userData);
 

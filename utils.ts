@@ -38,6 +38,14 @@ export function getContentType(filePath: string): string {
   }
 }
 
+export function getUserId(req: {
+  session?: { user?: { id?: string } | null } | null;
+}): string {
+  const id = req.session?.user?.id;
+  if (!id) throw new NotAuthenticated();
+  return id;
+}
+
 export const createSalt = (): string => crypto.randomBytes(16).toString("hex");
 
 export const hashPassword = (

@@ -2,7 +2,12 @@ import { ServerResponse } from "http";
 import { StoresRepository } from "../utils.ts";
 import { LoggerSingleton } from "#singleton";
 import type { RequestWithBody } from "#middleware";
-import { Validation, sendCachedJson, structureBodyUrl } from "#utils";
+import {
+  Validation,
+  structureBodyUrl,
+  sendCachedJson,
+  getUserId,
+} from "#utils";
 
 export default async function deleteHandler(
   req: RequestWithBody,
@@ -10,7 +15,7 @@ export default async function deleteHandler(
 ) {
   LoggerSingleton.log({ message: "Starting REGISTER STORE" });
   try {
-    const { id } = req.session?.user;
+    const id = getUserId(req);
     const { body } = req;
     await Validation.isUser(id);
 

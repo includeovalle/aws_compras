@@ -2,7 +2,12 @@ import { ServerResponse } from "http";
 import { ProductsRepository } from "../utils.ts";
 import { LoggerSingleton } from "#singleton";
 import type { RequestWithBody } from "#middleware";
-import { Validation, structureBodyUrl, sendCachedJson } from "#utils";
+import {
+  Validation,
+  structureBodyUrl,
+  sendCachedJson,
+  getUserId,
+} from "#utils";
 
 export default async function barcodeHandler(
   req: RequestWithBody,
@@ -10,10 +15,12 @@ export default async function barcodeHandler(
 ) {
   LoggerSingleton.log({ message: "Starting REGISTER BARCODE" });
   try {
-    const { id } = req.session?.user;
+    const id = getUserId(req);
     const { body } = req;
 
     const sanitized = await structureBodyUrl(body);
+
+    await Validation.isUser(id);
 
     const structured = {
       nombre: String(sanitized.item_name ?? "").toLowerCase(),

@@ -21,7 +21,7 @@ export async function staticFileHandler(req, res, next) {
     projectRoot,
     "frontend",
     "dist",
-    pathname === "/" ? "index.html" : pathname,
+    !pathname || pathname === "/" ? "index.html" : pathname,
   );
   const ext = path.extname(filePath);
 
