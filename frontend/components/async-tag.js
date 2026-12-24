@@ -2,15 +2,27 @@
   Vie 30 may 2025 06:18:02 CST
   Sun Jul 12 09:07:36 CST 2026
   Dom 12 oct 2025 — refactor: suscripción a ProxyStore vía window.__proxyStores
+  Dom 20 dic 2026 — si el slot="tag" es input/textarea/select, escribe en .value
+  Mié 23 dic 2026 — reacciona a eventos del ProxyStore (datos, vacío, error)
 
   USO:
   <async-tag endpoint="/api/user" searchAttribute="user" storedData="localStore">
     <strong slot="tag">user name</strong>
   </async-tag>
 
+  Con input:
+  <async-tag endpoint="/api/teams/get-user-team" searchAttribute="nombre">
+    <input disabled type="text" slot="tag" name="oldname" id="oldname">
+  </async-tag>
+
+  Con input oculto (se llena pero nunca se muestra):
+  <async-tag endpoint="/api/teams/get-user-team" searchAttribute="nombre">
+    <input hidden type="text" slot="tag" name="name" id="name">
+  </async-tag>
+
   Modos:
   - url           → lee de query params
-  - storedData    → lee del ProxyStore (y se suscribe)
+  - storedData    → escucha los eventos del ProxyStore
                     si no hay store tras esperar → fallback a fetch
   - endpoint      → fetch directo (standalone)
 */
@@ -61,10 +73,9 @@ export default class AsyncTag extends HTMLElement {
       window.removeEventListener("urlchange", this._refreshUrlListener);
       this._refreshUrlListener = null;
     }
-    if (this._unsubscribeStore) {
-      this._unsubscribeStore();
-      this._unsubscribeStore = null;
-    }
+    this._unsubscribeStore?.();
+    this._unsubscribeStore = null;
+    this._initialized = false; // permite volver a escuchar si se reconecta
   }
 
   connectedCallback() {
@@ -87,12 +98,30 @@ export default class AsyncTag extends HTMLElement {
     const spinner = this.shadowRoot.querySelector(".spinner");
     const getFallbackElements = () => fallbackSlot.assignedElements();
 
+    // Inputs, textareas y selects usan .value; el resto usa textContent
+    const isFormField =
+      assigned instanceof HTMLInputElement ||
+      assigned instanceof HTMLTextAreaElement ||
+      assigned instanceof HTMLSelectElement;
+
+    const setContent = (text) => {
+      if (isFormField) {
+        assigned.value = text;
+      } else {
+        assigned.textContent = text;
+      }
+    };
+
+    // Si el autor puso [hidden] en el slot="tag", se respeta.
+    // Se guarda una sola vez, para no confundirlo al reconectar.
+    this._authorHidden ??= assigned.hidden;
+
     const showFallback = () => {
       assigned.hidden = true;
       getFallbackElements().forEach((el) => (el.hidden = false));
     };
     const hideFallback = () => {
-      assigned.hidden = false;
+      assigned.hidden = this._authorHidden;
       getFallbackElements().forEach((el) => (el.hidden = true));
     };
 
@@ -119,70 +148,50 @@ export default class AsyncTag extends HTMLElement {
     const handleResult = (value) => {
       if (value != null && value !== "") {
         hideFallback();
-        assigned.textContent = value;
+        setContent(value);
       } else {
-        assigned.textContent = "";
+        setContent("");
         showFallback();
       }
       spinner.hidden = true;
     };
 
-    const updateDisplay = (data) => {
+    const onError = () => handleResult(null);
+
+    const onData = (data) => {
       try {
-        const raw = endpoint ? (data?.[endpoint] ?? data) : data;
-        const deepValue = getDeepValue(raw, attrPath);
-        const finalValue = valueMatches(deepValue);
-        handleResult(finalValue);
+        handleResult(valueMatches(getDeepValue(data, attrPath)));
       } catch {
-        assigned.textContent = "";
-        showFallback();
-        spinner.hidden = true;
+        onError();
       }
     };
 
-    const runWithSpinner = (fn) => {
-      spinner.hidden = false;
-      fn();
-    };
-
-    // ============================================================
     // MODO ENDPOINT: fetch directo (standalone o fallback)
-    // ============================================================
     const loadFromEndpoint = () => {
+      spinner.hidden = false;
       fetch(endpoint)
-        .then((res) => res.json())
-        .then((data) => updateDisplay({ [endpoint]: data }))
-        .catch(() => {
-          assigned.textContent = "";
-          showFallback();
-          spinner.hidden = true;
-        });
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+          const text = await res.text();
+          return text.trim() ? JSON.parse(text) : null;
+        })
+        .then(onData)
+        .catch(onError);
     };
 
-    // ============================================================
     // MODO URL: lee query params
-    // ============================================================
     const loadFromUrlParams = () => {
       const params = new URLSearchParams(window.location.search);
-      const value = params.get(attrPath);
-      const finalValue = valueMatches(value);
-      handleResult(finalValue);
+      handleResult(valueMatches(params.get(attrPath)));
     };
 
-    // ============================================================
-    // MODO STORE: lee del ProxyStore y se suscribe
-    // ============================================================
+    // MODO STORE: reacciona a los eventos del ProxyStore
     const loadFromStore = async () => {
-      // 1. Asegurarnos de que el custom element esté definido
-      //    (por si async-tag corre antes que proxy-store)
-      if (!customElements.get("proxy-store")) {
-        await customElements.whenDefined("proxy-store");
-      }
+      spinner.hidden = false;
+      await customElements.whenDefined("proxy-store");
+      if (!this.isConnected) return;
 
-      const store = window.__proxyStores?.[storeName];
-
-      // 2. Sin store → fallback a fetch directo (autonomía total)
-      if (!store) {
+      if (!window.__proxyStores?.[storeName]) {
         console.warn(
           `[async-tag] No hay ProxyStore "${storeName}". Fallback a fetch directo.`,
         );
@@ -190,55 +199,28 @@ export default class AsyncTag extends HTMLElement {
         return;
       }
 
-      // 3. Lectura inmediata si ya está en memoria
-      const cached = store[endpoint];
-      if (cached != null) {
-        updateDisplay({ [endpoint]: cached });
-        return;
-      }
-
-      // 4. Aún no llega el dato → suscripción
-      spinner.hidden = false;
-
-      this._unsubscribeStore = store.subscribe(endpoint, (value) => {
-        updateDisplay({ [endpoint]: value });
-      });
+      this._unsubscribeStore?.();
+      this._unsubscribeStore = customElements
+        .get("proxy-store")
+        .watch(storeName, endpoint, { onData, onError });
     };
 
-    const execute = () => {
-      if (useUrl) {
-        runWithSpinner(loadFromUrlParams);
-      } else if (storeName) {
-        // No forzamos spinner global aquí: loadFromStore decide
-        // si mostrarlo (solo si no hay cache).
-        loadFromStore();
-      } else {
-        runWithSpinner(loadFromEndpoint);
-      }
-    };
-
-    // ---------- URL mode ----------
     if (useUrl) {
-      this._refreshUrlListener = () => runWithSpinner(loadFromUrlParams);
-      execute();
+      this._refreshUrlListener = loadFromUrlParams;
+      loadFromUrlParams();
       window.addEventListener("popstate", this._refreshUrlListener);
       window.addEventListener("hashchange", this._refreshUrlListener);
       window.addEventListener("urlchange", this._refreshUrlListener);
       return;
     }
 
-    // ---------- Store mode ----------
-    if (storeName) {
-      if (delay > 0) {
-        setTimeout(execute, delay);
-      } else {
-        execute();
-      }
-      return;
-    }
+    const execute = storeName ? loadFromStore : loadFromEndpoint;
 
-    // ---------- Endpoint mode ----------
-    setTimeout(execute, delay);
+    if (delay > 0) {
+      setTimeout(() => this.isConnected && execute(), delay);
+    } else {
+      execute();
+    }
   }
 }
 

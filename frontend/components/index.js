@@ -3,6 +3,7 @@ export { default as AsyncSelect } from "./async-select.js";
 export { default as AutoFill } from "./auto-fill.js";
 export { default as BarcodePost } from "./barcode-post.js";
 export { default as CopyButton } from "./copy-button.js";
+export { default as DataToParams } from "./data-to-params.js";
 export { default as HistoryLivePatch } from "./history-live-patch.js";
 export { default as InjectorGenerator } from "./async-tag.js";
 export { default as InputToParams } from "./input-to-params.js";

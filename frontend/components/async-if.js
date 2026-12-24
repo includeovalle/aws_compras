@@ -6,6 +6,7 @@ Mié 07 may 2025 18:23:51 CST
 vie 30 may 2025 06:02:16 CST
 Fri Jul 10 11:53:42 CST 2026
 Dom 12 oct 2025 — refactor: suscripción a ProxyStore vía window.__proxyStores
+Mié 23 dic 2026 — reacciona a eventos del ProxyStore (datos, vacío, error)
 
 * @params:
 *     endpoint: Endpoint al que haremos el llamado
@@ -85,6 +86,7 @@ export default class AsyncIf extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener("popstate", this._updateHandler);
     window.removeEventListener("urlchange", this._updateHandler);
+    this._evaluateId++; // cancela evaluaciones en curso
     this._unsubscribeStore?.();
     this._unsubscribeStore = null;
   }
@@ -125,113 +127,72 @@ export default class AsyncIf extends HTMLElement {
     const delay = Number(this.getAttribute("delay") || 0);
     const skipDelayIfCached = this.getAttribute("skipDelayIfCached") === "true";
 
-    let valueToTest;
+    // Espera el delay; devuelve false si la evaluación quedó obsoleta
+    const wait = async () => {
+      if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+      return evaluateId === this._evaluateId;
+    };
 
-    // ----------------------------------------------------------
     // MODO 1: valor inyectado localmente (data-map, interactive-list)
-    // ----------------------------------------------------------
     if (this.hasAttribute("value") && !endpoint && !urlParam) {
-      valueToTest = this.getAttribute("value");
-      return this._finish(valueToTest, checkValueRaw, negate);
+      return this._finish(this.getAttribute("value"), checkValueRaw, negate);
     }
 
-    // ----------------------------------------------------------
     // MODO 2: urlParam
-    // ----------------------------------------------------------
     if (urlParam) {
-      if (delay > 0) {
-        await new Promise((r) => setTimeout(r, delay));
-        if (evaluateId !== this._evaluateId) return;
-      }
+      if (!(await wait())) return;
       const params = new URLSearchParams(window.location.search);
-      valueToTest = params.get(urlParam);
-      return this._finish(valueToTest, checkValueRaw, negate);
+      return this._finish(params.get(urlParam), checkValueRaw, negate);
     }
 
-    // ----------------------------------------------------------
+    // Si no entra en ningún modo
+    if (!endpoint || !attrPath) {
+      this.removeAttribute("state");
+      return;
+    }
+
     // MODO 3: endpoint (+ searchAttribute)
-    // ----------------------------------------------------------
-    if (endpoint && attrPath) {
-      this.setAttribute("state", "loading");
+    this.setAttribute("state", "loading");
+    const onData = (data) =>
+      this._finish(this.getDeepValue(data, attrPath), checkValueRaw, negate);
+    const onError = () => this.render(false);
 
-      // --- 3a. Modo store ---
-      if (storeName) {
-        // Guardia: esperar a que el custom element esté definido
-        if (!customElements.get("proxy-store")) {
-          await customElements.whenDefined("proxy-store");
-          if (evaluateId !== this._evaluateId) return;
-        }
+    // --- 3a. Modo store: reacciona a eventos ---
+    if (storeName) {
+      await customElements.whenDefined("proxy-store");
+      if (evaluateId !== this._evaluateId) return;
 
-        const store = window.__proxyStores?.[storeName];
-        const cached = store ? store[endpoint] : null;
+      const store = window.__proxyStores?.[storeName];
+      if (store) {
+        const isCached = ["ok", "empty"].includes(store.status(endpoint));
+        if (!(skipDelayIfCached && isCached) && !(await wait())) return;
 
-        // Si ya está en memoria
-        if (cached != null) {
-          if (skipDelayIfCached || delay === 0) {
-            const value = this.getDeepValue(cached, attrPath);
-            return this._finish(value, checkValueRaw, negate);
-          }
-          // Hay cache pero hay delay: respetarlo antes de resolver
-          await new Promise((r) => setTimeout(r, delay));
-          if (evaluateId !== this._evaluateId) return;
-
-          const fresh = window.__proxyStores?.[storeName]?.[endpoint];
-          if (fresh != null) {
-            const value = this.getDeepValue(fresh, attrPath);
-            return this._finish(value, checkValueRaw, negate);
-          }
-        }
-
-        // Si hay store pero el dato aún no llega → suscripción
-        if (store && typeof store.subscribe === "function") {
-          // Respetar delay antes de suscribirnos (por si justo llega)
-          if (delay > 0) {
-            await new Promise((r) => setTimeout(r, delay));
-            if (evaluateId !== this._evaluateId) return;
-
-            const fresh = window.__proxyStores?.[storeName]?.[endpoint];
-            if (fresh != null) {
-              const value = this.getDeepValue(fresh, attrPath);
-              return this._finish(value, checkValueRaw, negate);
-            }
-          }
-
-          this._unsubscribeStore = store.subscribe(endpoint, (data) => {
-            const value = this.getDeepValue(data, attrPath);
-            this._finish(value, checkValueRaw, negate);
-          });
-          return; // nos quedamos en loading hasta que llegue el evento
-        }
-
-        // --- 3b. Fallback: no hay store → fetch directo ---
-        console.warn(
-          `[async-if] Sin ProxyStore "${storeName}". Fallback a fetch directo para "${endpoint}".`,
-        );
+        this._unsubscribeStore = customElements
+          .get("proxy-store")
+          .watch(storeName, endpoint, { onData, onError });
+        return; // en loading hasta que llegue un evento
       }
 
-      // --- 3c. Fetch directo (standalone o fallback) ---
-      if (delay > 0) {
-        await new Promise((r) => setTimeout(r, delay));
-        if (evaluateId !== this._evaluateId) return;
-      }
-
-      try {
-        const response = await fetch(endpoint);
-        if (!response.ok) {
-          throw new Error(`❌ ${response.status} - ${response.statusText}`);
-        }
-        const data = await response.json();
-        valueToTest = this.getDeepValue(data, attrPath);
-      } catch (err) {
-        console.error("[async-if] ❌ Error loading or parsing data:", err);
-        return this.render(false);
-      }
-
-      return this._finish(valueToTest, checkValueRaw, negate);
+      console.warn(
+        `[async-if] Sin ProxyStore "${storeName}". Fallback a fetch directo para "${endpoint}".`,
+      );
     }
 
-    // Si no entró en ningún modo
-    this.removeAttribute("state");
+    // --- 3b. Fetch directo (standalone o fallback) ---
+    if (!(await wait())) return;
+
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) {
+        throw new Error(`❌ ${response.status} - ${response.statusText}`);
+      }
+      const text = await response.text();
+      const data = text.trim() ? JSON.parse(text) : null;
+      if (evaluateId === this._evaluateId) onData(data);
+    } catch (err) {
+      console.error("[async-if] ❌ Error loading or parsing data:", err);
+      if (evaluateId === this._evaluateId) onError();
+    }
   }
 
   /**
@@ -248,7 +209,8 @@ export default class AsyncIf extends HTMLElement {
       valid =
         Boolean(valueToTest) &&
         valueToTest !== "null" &&
-        valueToTest !== "undefined";
+        valueToTest !== "undefined" &&
+        !(Array.isArray(valueToTest) && valueToTest.length === 0);
     }
 
     if (negate) valid = !valid;
