@@ -1,3 +1,139 @@
+/*
+ *
+ *
+ * @params:
+ *     endpoint: Endpoint al que haremos el llamado (o clave dentro del store).
+ *     searchAttribute: Ruta (dot-path) dentro del JSON que apunta al arreglo
+ *                      de elementos a renderizar.
+ *     storedData?: Nombre del <proxy-store> registrado en window.__proxyStores.
+ *                  Si no se provee (o no existe), el componente hace fetch
+ *                  directo (modo standalone).
+ *     sortBy?: Ruta (dot-path) por la que ordenar inicialmente los datos.
+ *     sortOrder?: "asc" | "desc" (default: "asc"). Solo aplica si sortBy existe.
+ *     columnsThatSort?: Lista separada por comas de columnas ordenables
+ *                       (reservado para ordenamiento global).
+ *     nestedSortableColumns?: Lista separada por comas de columnas ordenables
+ *                             dentro de cada tarjeta (ordenamiento local).
+ *
+ * SLOTS:
+ *     slot="target"  → contenedor donde se renderizarán los items.
+ *     slot="li"      → plantilla de cada item (se clona por cada elemento).
+ *
+ * ATRIBUTOS DE PLANTILLA (en el slot="li"):
+ *     data-value="ruta"   → asigna el valor a `clone.value` (inputs/selects).
+ *     data-text="ruta"    → asigna el valor a `clone.textContent`.
+ *     data-map="ruta"     → motor de plantilla recursivo:
+ *                            - primitivo → textContent / src / href / value
+ *                            - array     → renderiza usando el primer hijo
+ *                                          como template (o join con ", ")
+ *                            - objeto    → procesa data-map anidados
+ *     data-map-fallback   → valor por defecto si el dato es null/undefined/vacío.
+ *
+ * ATRIBUTOS DE COLUMNA:
+ *     data-column="clave"         → marca una celda como perteneciente a una
+ *                                   columna; se oculta si ningún alumno tiene
+ *                                   valor en esa clave.
+ *     data-column-hidden          → fuerza ocultar el elemento.
+ *
+ * ATRIBUTOS DE ORDENAMIENTO:
+ *     data-sort="columna"         → header ordenable (global o local).
+ *     data-sort-global            → marca el contenedor de sort global.
+ *     data-local-container        → marca el contenedor de filas dentro de una
+ *                                   tarjeta (sort local).
+ *     data-card                   → identifica la tarjeta (padre del contenedor
+ *                                   local) para aislar el sort.
+ *
+ * USAGE:
+ *
+ *   <!-- Modo standalone (fetch directo) -->
+ *   <interactive-list
+ *     endpoint="/api/teams"
+ *     searchAttribute="teams"
+ *     sortBy="name"
+ *     sortOrder="asc"
+ *   >
+ *     <ul slot="target">
+ *       <li slot="li" data-map="name"></li>
+ *     </ul>
+ *   </interactive-list>
+ *
+ *   <!-- Modo con ProxyStore -->
+ *   <interactive-list
+ *     endpoint="/api/user/info"
+ *     storedData="localStore"
+ *     searchAttribute="teams"
+ *   >
+ *     <ul slot="target">
+ *       <li slot="li">
+ *         <span data-map="name"></span>
+ *         <img data-map="avatar" />
+ *       </li>
+ *     </ul>
+ *   </interactive-list>
+ *
+ *   <!-- Con array de objetos y template anidado -->
+ *   <interactive-list endpoint="/api/courses" searchAttribute="courses">
+ *     <ul slot="target">
+ *       <li slot="li">
+ *         <h3 data-map="title"></h3>
+ *         <ul data-map="students">
+ *           <li data-map="name"></li>
+ *         </ul>
+ *       </li>
+ *     </ul>
+ *   </interactive-list>
+ *
+ *   <!-- Con fallback para valores vacíos -->
+ *   <interactive-list endpoint="/api/users" searchAttribute="users">
+ *     <ul slot="target">
+ *       <li slot="li">
+ *         <span data-map="nickname" data-map-fallback="Sin apodo"></span>
+ *       </li>
+ *     </ul>
+ *   </interactive-list>
+ *
+ *   <!-- Sort local por columnas dentro de cada tarjeta -->
+ *   <interactive-list
+ *     endpoint="/api/groups"
+ *     searchAttribute="groups"
+ *     nestedSortableColumns="name,age"
+ *   >
+ *     <div slot="target">
+ *       <div slot="li" data-card>
+ *         <div data-local-container>
+ *           <div data-column="name">...</div>
+ *           <div data-column="age">...</div>
+ *         </div>
+ *         <button data-sort="name">Ordenar por nombre</button>
+ *         <button data-sort="age">Ordenar por edad</button>
+ *       </div>
+ *     </div>
+ *   </interactive-list>
+ *
+ *   <!-- Columnas dinámicas: se ocultan si ningún alumno tiene valor -->
+ *   <interactive-list endpoint="/api/classes" searchAttribute="classes">
+ *     <ul slot="target">
+ *       <li slot="li">
+ *         <span data-column="nombre" data-map="nombre"></span>
+ *         <span data-column="email" data-map="email"></span>
+ *       </li>
+ *     </ul>
+ *   </interactive-list>
+ *
+ * NOTE:
+ *   - El componente busca `[slot="target"]` y `[slot="li"]` dentro de sí mismo.
+ *     Si no existen, loguea error y aborta el render.
+ *   - En modo ProxyStore, si el dato ya está en memoria (`store[endpoint]`),
+ *     se usa inmediatamente; si no, se suscribe y resuelve al llegar.
+ *     La suscripción se cancela tras el primer render inicial.
+ *   - `sortContainer` ordena comparando `textContent` de `[data-column]`;
+ *     detecta números y usa `localeCompare` con `numeric: true` para strings.
+ *   - `applyColumnVisibility` asume que cada item tiene `item.alumnos` (array)
+ *     para decidir qué columnas mostrar. Si no existe, todas las columnas
+ *     con `data-column` se ocultan.
+ *   - `processTemplate` ignora elementos `[data-map]` que tengan un ancestro
+ *     también `[data-map]` (evita procesamiento doble en anidamientos).
+ */
 export default class InteractiveList extends HTMLElement {
   constructor() {
     super();
